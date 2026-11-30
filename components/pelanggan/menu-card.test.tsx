@@ -21,7 +21,8 @@ describe("MenuCard", () => {
     expect(render(item)).toContain('aria-label="Lihat foto Nasi Campur"');
   });
 
-  it("placeholder tanpa foto tidak menjadi tombol lihat foto", () => {
-    expect(render({ ...item, image_url: null })).not.toContain("Lihat foto");
+  it("foto stok (tanpa foto asli) juga bisa diketuk", () => {
+    // Tanpa foto asli, foto stok tetap bisa diketuk untuk dilihat besar.
+    expect(render({ ...item, image_url: null })).toContain("Lihat foto");
   });
 });

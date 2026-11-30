@@ -231,4 +231,4 @@ Bentuk *pill* (radius full), ikon kecil + teks `caption`, dengan warna sesuai §
 
 ### Foto stok menu sementara
 
-Menu yang belum punya foto memakai foto stok Unsplash dari `public/menu` (dipetakan per nama lewat `lib/menu-stock.ts`, hanya di sisi pelanggan; admin tetap menampilkan placeholder). Foto asli pemilik (`image_url`) selalu menang. Hapus `lib/menu-stock.ts` dan `public/menu` bila foto asli sudah lengkap.
+Menu yang belum punya foto memakai foto stok Unsplash dari `public/menu` (dipetakan per nama lewat `lib/menu-stock.ts`, hanya di sisi pelanggan; admin tetap menampilkan placeholder). Foto stok juga bisa diketuk untuk dilihat besar (dialog yang sama dengan foto asli). Foto asli pemilik (`image_url`) selalu menang. Hapus `lib/menu-stock.ts` dan `public/menu` bila foto asli sudah lengkap.
