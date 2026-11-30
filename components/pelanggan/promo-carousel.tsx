@@ -64,6 +64,7 @@ export function PromoCarousel({
         <MenuPhoto
           name={item.name}
           imageUrl={item.image_url ?? stockPhoto(item.name, category)}
+      stock={!item.image_url}
           category={category}
           sizes="(min-width: 640px) 40vw, 55vw"
           className="absolute inset-y-0 right-0 aspect-auto h-full w-[55%] rounded-none [mask-image:linear-gradient(to_right,transparent,black_45%)] sm:w-2/5"

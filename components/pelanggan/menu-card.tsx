@@ -42,6 +42,7 @@ export function MenuCard({
     <MenuPhoto
       name={item.name}
       imageUrl={item.image_url ?? stockPhoto(item.name, category)}
+      stock={!item.image_url}
       category={category}
       sizes="(min-width: 640px) 128px, 112px"
       className="aspect-auto h-full w-28 rounded-none sm:w-32"

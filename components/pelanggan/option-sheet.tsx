@@ -55,6 +55,7 @@ export function OptionSheet({
           <MenuPhoto
             name={item.name}
             imageUrl={item.image_url ?? stockPhoto(item.name, category)}
+      stock={!item.image_url}
             category={category}
             sizes="(min-width: 512px) 480px, 100vw"
             className="mb-4 w-full rounded-lg"
