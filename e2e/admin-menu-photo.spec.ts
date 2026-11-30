@@ -282,6 +282,7 @@ test("alur upload foto menu: pratinjau 4:3, simpan, cek foto di admin & pelangga
     .locator("article[data-testid='menu-card']")
     .filter({ hasText: MENU_NAME });
   await expect(customerCardNoPhoto).toBeVisible();
-  await expect(customerCardNoPhoto.locator("img")).not.toBeVisible();
-  await expect(customerCardNoPhoto.getByText(MENU_NAME.charAt(0).toUpperCase(), { exact: true })).toBeVisible();
+  // Tanpa foto asli, kartu pelanggan memakai foto stok dekoratif (alt kosong, lib/menu-stock.ts), bukan monogram.
+  await expect(customerCardNoPhoto.locator('img:not([alt=""])')).not.toBeVisible();
+  await expect(customerCardNoPhoto.locator('img[alt=""]')).toBeVisible();
 });
