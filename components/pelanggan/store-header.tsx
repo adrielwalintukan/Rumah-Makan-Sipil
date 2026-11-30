@@ -50,7 +50,7 @@ export function StoreHeader({ settings }: { settings: StoreSettings }) {
 
           </div>
 
-          <FoodStage className="mx-auto h-[20rem] w-full max-w-sm lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:h-[36rem] lg:max-w-none" />
+          <FoodStage className="mx-auto h-[20rem] w-full max-w-sm lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:h-[32rem] lg:max-w-none" />
 
           <div className="lg:self-start">
             <ul aria-label="Layanan" className="flex flex-col gap-1 border-t border-white/20 pt-3 text-sm font-semibold lg:flex-row lg:gap-8">

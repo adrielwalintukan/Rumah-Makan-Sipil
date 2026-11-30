@@ -10,6 +10,7 @@ import { addLine, lineKey, setQuantity } from "@/lib/cart";
 import type { CartLine } from "@/lib/cart";
 import { formatRupiah } from "@/lib/format";
 import type { MenuItem } from "@/lib/menu";
+import { stockPhoto } from "@/lib/menu-stock";
 import { writeCart } from "@/lib/use-cart";
 
 /**
@@ -40,7 +41,7 @@ export function MenuCard({
   const photo = (
     <MenuPhoto
       name={item.name}
-      imageUrl={item.image_url}
+      imageUrl={item.image_url ?? stockPhoto(item.name, category)}
       category={category}
       sizes="(min-width: 640px) 128px, 112px"
       className="aspect-auto h-full w-28 rounded-none sm:w-32"

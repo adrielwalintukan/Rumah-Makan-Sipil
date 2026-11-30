@@ -5,9 +5,9 @@ import Image from "next/image";
 
 /** Kartu foto: posisi/ukuran, kedalaman (translateZ), dan kemiringan dasar. */
 const CARDS = [
-  { src: "/hero/nasi-bali.jpg", pos: "right-[2%] top-[0%] w-[38%] aspect-[3/4]", z: -60, rot: 6, delay: "-3s" },
-  { src: "/hero/geprek.jpg", pos: "left-[16%] top-[10%] w-[60%] aspect-[4/5]", z: 30, rot: -3, delay: "0s", main: true },
-  { src: "/hero/nasi-lauk.jpg", pos: "left-0 bottom-[0%] w-[44%] aspect-square", z: 120, rot: 4, delay: "-1.5s" },
+  { src: "/hero/nasi-bali.jpg", pos: "right-[2%] top-[0%] w-[38%] aspect-[3/4] lg:right-[-3%] lg:top-[-3%] lg:w-[32%]", z: -60, rot: 6, delay: "-3s" },
+  { src: "/hero/geprek.jpg", pos: "left-[16%] top-[10%] w-[60%] aspect-[4/5] lg:left-[14%] lg:top-[6%] lg:w-[72%]", z: 30, rot: -3, delay: "0s", main: true },
+  { src: "/hero/nasi-lauk.jpg", pos: "left-0 bottom-[0%] w-[44%] aspect-square lg:bottom-[2%] lg:w-[42%]", z: 120, rot: 4, delay: "-1.5s" },
 ] as const;
 
 /**

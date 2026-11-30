@@ -8,6 +8,7 @@ import { QuantityStepper } from "@/components/pelanggan/quantity-stepper";
 import { MAX_NOTE, addLine, isSelectionValid, unitPrice } from "@/lib/cart";
 import { formatRupiah } from "@/lib/format";
 import type { MenuItem } from "@/lib/menu";
+import { stockPhoto } from "@/lib/menu-stock";
 import { writeCart } from "@/lib/use-cart";
 
 /** Bottom sheet pilihan menu (design-system §6.3). Dipasang dengan key per menu agar state reset. */
@@ -51,15 +52,13 @@ export function OptionSheet({
       >
         <div className="overflow-y-auto px-4 pt-3 pb-4">
           <div aria-hidden className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-line" />
-          {item.image_url && (
-            <MenuPhoto
-              name={item.name}
-              imageUrl={item.image_url}
-              category={category}
-              sizes="(min-width: 512px) 480px, 100vw"
-              className="mb-4 w-full rounded-lg"
-            />
-          )}
+          <MenuPhoto
+            name={item.name}
+            imageUrl={item.image_url ?? stockPhoto(item.name, category)}
+            category={category}
+            sizes="(min-width: 512px) 480px, 100vw"
+            className="mb-4 w-full rounded-lg"
+          />
           <SheetTitle className="pr-10 text-xl text-green-900">{item.name}</SheetTitle>
           <SheetDescription className="mt-1 text-base font-semibold text-brown-700 tabular-nums">
             {formatRupiah(item.price)}
