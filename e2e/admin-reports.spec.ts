@@ -394,8 +394,8 @@ test.describe.serial("Pengujian End-to-End Laporan Penjualan Admin", () => {
     await expect(page.getByText("Ayam Bakar")).toBeVisible();
     await expect(page.getByText("Ayam Goreng")).toBeVisible();
 
-    // Kuantitas porsi item pesanan lunas tampil
-    await expect(page.getByText(/4 porsi/)).toBeVisible();
+    // Kuantitas porsi tampil (.first(): di awal bulan pesanan 5 jatuh hari ini, jadi >1 menu bisa 4 porsi)
+    await expect(page.getByText(/4 porsi/).first()).toBeVisible();
 
     // Bebek Goreng (pesanan batal) dan Ayam Geprek (belum bayar) TIDAK boleh tampil di menu terlaris
     await expect(page.getByText("Bebek Goreng")).not.toBeVisible();
