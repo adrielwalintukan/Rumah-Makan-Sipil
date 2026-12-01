@@ -10,6 +10,7 @@ import { addLine, lineKey, setQuantity } from "@/lib/cart";
 import type { CartLine } from "@/lib/cart";
 import { formatRupiah } from "@/lib/format";
 import type { MenuItem } from "@/lib/menu";
+import { stockPhoto } from "@/lib/menu-stock";
 import { writeCart } from "@/lib/use-cart";
 
 /**
@@ -37,10 +38,12 @@ export function MenuCard({
   const soldOut = !item.is_available;
   const summary = item.description ?? item.option_groups.map((g) => g.name).join(" · ");
   const [viewing, setViewing] = useState(false);
+  const photoSrc = item.image_url ?? stockPhoto(item.name, category);
   const photo = (
     <MenuPhoto
       name={item.name}
-      imageUrl={item.image_url}
+      imageUrl={photoSrc}
+      stock={!item.image_url}
       category={category}
       sizes="(min-width: 640px) 128px, 112px"
       className="aspect-auto h-full w-28 rounded-none sm:w-32"
@@ -50,10 +53,9 @@ export function MenuCard({
   return (
     <article
       data-testid="menu-card"
-      className={`flex overflow-hidden rounded-xl border bg-card shadow-card transition-shadow hover:shadow-md ${soldOut ? "opacity-50" : ""}`}
+      className={`flex overflow-hidden rounded-2xl border border-green-900/10 bg-white shadow-card transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-0.5 hover:border-green-900/25 hover:shadow-lg motion-reduce:hover:translate-y-0 ${soldOut ? "opacity-50" : ""}`}
     >
-      {item.image_url ? (
-        <>
+      <>
           <button
             type="button"
             onClick={() => setViewing(true)}
@@ -66,7 +68,7 @@ export function MenuCard({
             <DialogContent showCloseButton={false} aria-describedby={undefined} className="gap-0 overflow-hidden p-0 sm:max-w-lg">
               <div className="relative h-[min(70vh,32rem)] w-full bg-cream-100">
                 {/* shortcut: unoptimized seperti MenuPhoto (foto sudah dikompres saat upload) */}
-                <Image src={item.image_url} alt={item.name} fill sizes="(min-width: 640px) 512px, 100vw" unoptimized className="object-contain" />
+                <Image src={photoSrc} alt={item.image_url ? item.name : ""} fill sizes="(min-width: 640px) 512px, 100vw" unoptimized className="object-contain" />
                 {/* Tombol tutup sendiri: target sentuh 44 px dan tetap terlihat di atas foto terang/gelap. */}
                 <DialogClose
                   aria-label="Tutup"
@@ -81,10 +83,7 @@ export function MenuCard({
               </div>
             </DialogContent>
           </Dialog>
-        </>
-      ) : (
-        photo
-      )}
+      </>
       <div className="flex min-w-0 flex-1 flex-col p-3">
         <h3 className="line-clamp-2 text-lg leading-6 font-semibold text-ink-900">
           {/* Nama = tombol detail (catatan, jumlah); dipisah dari tombol + agar tidak bersarang. */}
@@ -118,7 +117,7 @@ export function MenuCard({
               }
               disabled={!canOrder}
               aria-label={`Tambah ${item.name}`}
-              className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform active:scale-95 disabled:opacity-40"
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-green-600 to-green-800 text-primary-foreground shadow-md shadow-green-900/30 transition-transform hover:scale-105 active:scale-90 disabled:opacity-40"
             >
               <Plus className="size-5" />
             </button>

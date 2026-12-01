@@ -3,10 +3,12 @@
 import { useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight, Plus, Star } from "lucide-react";
 import { MenuPhoto } from "@/components/pelanggan/menu-photo";
-import { DosArt, PayArt, PhoneArt, WhatsAppGlyph } from "@/components/pelanggan/promo-art";
+import { WhatsAppGlyph } from "@/components/pelanggan/promo-art";
+import { DosPhotoArt, PhoneShotArt, QrisCardArt } from "@/components/pelanggan/promo-photo-art";
 import { formatRupiah } from "@/lib/format";
 import { useMediaQuery } from "@/lib/hooks/use-media-query";
 import type { MenuItem, StoreSettings } from "@/lib/menu";
+import { stockPhoto } from "@/lib/menu-stock";
 
 type Slide = {
   id: string;
@@ -14,7 +16,7 @@ type Slide = {
   title: string;
   body: string;
   /** Ilustrasi info, atau foto menu untuk slide menu unggulan. */
-  Art?: ComponentType<{ className?: string }>;
+  Art?: ComponentType;
   media?: ReactNode;
   cta?: { label: string; href: string; external?: boolean };
   /** Tombol aksi menu unggulan (Tambah / Pilih) — tombol, bukan link. */
@@ -61,7 +63,8 @@ export function PromoCarousel({
       media: (
         <MenuPhoto
           name={item.name}
-          imageUrl={item.image_url}
+          imageUrl={item.image_url ?? stockPhoto(item.name, category)}
+      stock={!item.image_url}
           category={category}
           sizes="(min-width: 640px) 40vw, 55vw"
           className="absolute inset-y-0 right-0 aspect-auto h-full w-[55%] rounded-none [mask-image:linear-gradient(to_right,transparent,black_45%)] sm:w-2/5"
@@ -84,7 +87,7 @@ export function PromoCarousel({
       eyebrow: "Pesanan banyak",
       title: "Paket Makanan Dos",
       body: `${price} / dos. Pesan dulu lewat WhatsApp.`,
-      Art: DosArt,
+      Art: DosPhotoArt,
       cta: {
         label: "Pesan via WhatsApp",
         href: `https://wa.me/${settings.whatsapp_number}?text=${encodeURIComponent(waText)}`,
@@ -99,7 +102,7 @@ export function PromoCarousel({
       eyebrow: "Tanpa antre",
       title: "Pesan langsung dari HP",
       body: "Pilih menu, isi nama, dan kami panggil saat pesanan siap.",
-      Art: PhoneArt,
+      Art: PhoneShotArt,
       cta: { label: "Lihat menu", href: "#menu" },
       tone: "bg-green-700 text-cream-50",
       ctaTone: "bg-cream-50 text-green-900",
@@ -110,7 +113,7 @@ export function PromoCarousel({
       eyebrow: "Bayar mudah",
       title: "QRIS atau tunai",
       body: "Scan QRIS dari semua bank & e-wallet, atau bayar cash di kasir.",
-      Art: PayArt,
+      Art: QrisCardArt,
       tone: "border border-line bg-cream-100 text-green-900",
       ctaTone: "",
       dark: false,
@@ -190,7 +193,7 @@ export function PromoCarousel({
             {s.Art && (
               <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 flex w-[44%] items-center justify-center sm:w-2/5">
                 <div className={`absolute aspect-square w-[88%] max-w-60 rounded-full ${s.dark ? "bg-white/10" : "bg-green-700/10"}`} />
-                <s.Art className="relative w-full max-w-56 drop-shadow-xl" />
+                <s.Art />
               </div>
             )}
             <div className="relative flex items-start gap-2">
