@@ -1,21 +1,12 @@
 "use client";
 
 import * as React from "react";
-import {
-  Bell,
-  BellOff,
-  Flame,
-  Monitor,
-  RefreshCw,
-  Sparkles,
-  Utensils,
-  Wifi,
-  WifiOff,
-} from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { Bell, BellOff, Monitor, RefreshCw, Utensils, Wifi, WifiOff } from "lucide-react";
 import type { AdminOrder, OrderStatus } from "@/lib/admin-orders";
 import { getOrderItems } from "@/lib/admin-orders";
 import { useWakeLock } from "@/lib/hooks/use-wake-lock";
-import { useIsDesktop } from "@/lib/hooks/use-media-query";
+import { useMediaQuery } from "@/lib/hooks/use-media-query";
 import { soundNotifier } from "@/lib/sound";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -78,7 +69,8 @@ export function LiveOrdersBoard({ initialOrders, initialIsOpen = false }: LiveOr
   const [isRefreshing, setIsRefreshing] = React.useState(false);
   const [newOrderIds, setNewOrderIds] = React.useState<Set<string>>(new Set());
   const [mobileTab, setMobileTab] = React.useState<"semua" | OrderStatus>("semua");
-  const isDesktop = useIsDesktop();
+  // Kanban 3 kolom mulai 768 px (kolom ±220 px); di bawahnya satu kolom dengan filter status.
+  const isKanban = useMediaQuery("(min-width: 768px)", false);
   // Id pesanan yang sudah tutup lewat realtime, agar INSERT yang tiba belakangan tidak menghidupkannya lagi.
   const closedIds = React.useRef(new Set<string>());
 
@@ -157,7 +149,7 @@ export function LiveOrdersBoard({ initialOrders, initialIsOpen = false }: LiveOr
             soundNotifier.playOrderNotification();
           }
 
-          // Tandai kartu pesanan baru agar berkedip
+          // Tandai kartu pesanan baru (cincin biru + label "Baru masuk") selama 5 detik
           setNewOrderIds((prev) => new Set(prev).add(rawOrder.id));
           setTimeout(() => {
             setNewOrderIds((prev) => {
@@ -198,84 +190,84 @@ export function LiveOrdersBoard({ initialOrders, initialIsOpen = false }: LiveOr
   const ordersDimasak = orders.filter((o) => o.status === "dimasak");
   const ordersSiap = orders.filter((o) => o.status === "siap" || o.status === "selesai");
 
-  // Filter untuk tampilan tab di mobile (< 640 px)
+  const columns: { key: Exclude<OrderStatus, "selesai" | "batal">; title: string; short: string; dot: string; orders: AdminOrder[]; empty: string }[] = [
+    { key: "baru", title: "Pesanan Baru", short: "Baru", dot: "bg-info", orders: ordersBaru, empty: "Tidak ada pesanan baru" },
+    { key: "dimasak", title: "Sedang Dimasak", short: "Dimasak", dot: "bg-warning", orders: ordersDimasak, empty: "Dapur sedang santai" },
+    { key: "siap", title: "Siap Diambil", short: "Siap", dot: "bg-success", orders: ordersSiap, empty: "Belum ada pesanan siap" },
+  ];
+
   const mobileFilteredOrders =
-    mobileTab === "semua"
-      ? orders
-      : mobileTab === "siap"
-        ? orders.filter((o) => o.status === "siap" || o.status === "selesai")
-        : orders.filter((o) => o.status === mobileTab);
+    mobileTab === "semua" ? orders : (columns.find((c) => c.key === mobileTab)?.orders ?? []);
+
+  const renderCards = (list: AdminOrder[]) => (
+    <AnimatePresence initial={false} mode="popLayout">
+      {list.map((order) => (
+        <motion.div
+          key={order.id}
+          layout="position"
+          initial={{ opacity: 0, y: -16, scale: 0.97 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.15 } }}
+          transition={{ type: "spring", stiffness: 420, damping: 34 }}
+        >
+          <OrderCard order={order} isNew={newOrderIds.has(order.id)} onOrderUpdated={handleOrderUpdated} />
+        </motion.div>
+      ))}
+    </AnimatePresence>
+  );
+
+  const connection =
+    connectionStatus === "connected"
+      ? { tone: "bg-success-bg text-success", icon: <Wifi className="size-3.5" aria-hidden />, label: "Terhubung" }
+      : connectionStatus === "connecting"
+        ? {
+            tone: "bg-warning-bg text-warning",
+            icon: <RefreshCw className="size-3.5 animate-spin motion-reduce:animate-none" aria-hidden />,
+            label: "Menghubungkan...",
+          }
+        : { tone: "bg-danger-bg text-danger", icon: <WifiOff className="size-3.5" aria-hidden />, label: "Terputus" };
 
   return (
     <div className="flex flex-col gap-5">
-      {/* Banner Peringatan jika Realtime Terputus */}
       {connectionStatus === "disconnected" && (
         <div
           role="alert"
-          className="flex items-center justify-between gap-3 rounded-lg border border-danger/30 bg-danger-bg p-3.5 text-sm text-danger shadow-xs"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-danger/30 bg-danger-bg p-3.5 text-sm text-danger"
         >
           <div className="flex items-center gap-2.5">
             <WifiOff className="size-5 shrink-0" aria-hidden />
-            <span className="font-semibold">
-              Koneksi realtime terputus. Mencoba menyambungkan kembali...
-            </span>
+            <span className="font-semibold">Koneksi realtime terputus. Mencoba menyambungkan kembali...</span>
           </div>
           <Button
-            size="sm"
             variant="outline"
             onClick={refreshOrders}
             disabled={isRefreshing}
-            className="h-11 border-danger/40 bg-card text-danger hover:bg-danger-bg"
+            className="h-11 border-danger/40 bg-card text-sm text-danger hover:bg-danger-bg hover:text-danger"
           >
-            <RefreshCw className={`size-3.5 mr-1.5 ${isRefreshing ? "animate-spin" : ""}`} aria-hidden />
+            <RefreshCw className={`size-4 ${isRefreshing ? "animate-spin motion-reduce:animate-none" : ""}`} aria-hidden />
             Coba Lagi
           </Button>
         </div>
       )}
 
-      {/* Bar kontrol atas. HP: baris judul + status kecil, lalu satu baris kontrol (toggle melebar, ikon 44 px). */}
-      <div className="flex flex-col gap-3 border-b border-line pb-4 sm:flex-row sm:items-center sm:justify-between">
+      {/* Kepala halaman: judul + status, lalu kontrol toko (toggle melebar di HP, ikon 44 px) */}
+      <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div className="min-w-0">
           <div className="flex items-center gap-2.5">
-            <h1 className="font-display text-2xl font-bold text-green-900">Pesanan Live</h1>
-            <span className="inline-flex size-6 items-center justify-center rounded-full bg-green-700 text-xs font-bold text-white">
+            <h1 className="font-display text-2xl font-bold text-green-900 sm:text-3xl">Pesanan Live</h1>
+            <span className="inline-flex h-7 min-w-7 items-center justify-center rounded-full bg-green-700 px-2 text-sm font-bold text-white tabular-nums">
               {orders.length}
             </span>
           </div>
-          <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs font-semibold">
-            {/* Status Koneksi */}
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 ${
-                connectionStatus === "connected"
-                  ? "bg-green-50 text-green-800"
-                  : connectionStatus === "connecting"
-                  ? "bg-warning-bg text-warning"
-                  : "bg-danger-bg text-danger"
-              }`}
-            >
-              {connectionStatus === "connected" ? (
-                <>
-                  <Wifi className="size-3.5" aria-hidden />
-                  <span>Terhubung</span>
-                </>
-              ) : connectionStatus === "connecting" ? (
-                <>
-                  <RefreshCw className="size-3.5 animate-spin motion-reduce:animate-none" aria-hidden />
-                  <span>Menghubungkan...</span>
-                </>
-              ) : (
-                <>
-                  <WifiOff className="size-3.5" aria-hidden />
-                  <span>Terputus</span>
-                </>
-              )}
+          <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs font-semibold">
+            <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 ${connection.tone}`}>
+              {connection.icon}
+              <span>{connection.label}</span>
             </span>
-
-            {/* Indikator Screen Wake Lock */}
             {isWakeLockSupported && (
               <span
-                className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 ${
-                  isWakeLockActive ? "bg-brown-100 text-brown-700" : "bg-cream-100 text-ink-600"
+                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 ${
+                  isWakeLockActive ? "bg-brown-100 text-brown-700" : "bg-muted-status-bg text-muted-status"
                 }`}
                 title={isWakeLockActive ? "Layar dijaga tetap menyala" : "Layar dapat meredup"}
               >
@@ -287,221 +279,108 @@ export function LiveOrdersBoard({ initialOrders, initialIsOpen = false }: LiveOr
         </div>
 
         <div className="flex items-center gap-2">
-          {/* Toggle Buka / Tutup Toko: melebar di HP */}
-          <div className="min-w-0 flex-1 sm:flex-none">
+          <div className="min-w-0 flex-1 md:flex-none">
             <StoreStatusToggle initialIsOpen={initialIsOpen} />
           </div>
-
-          {/* Tombol Suara Notifikasi: ikon saja di HP, teks tetap jadi nama aksesibel */}
           <Button
             type="button"
             variant="outline"
-            size="sm"
             onClick={handleToggleSound}
             aria-pressed={isSoundEnabled}
             title={isSoundEnabled ? "Suara Aktif" : "Aktifkan Suara"}
-            className={`h-11 min-w-11 shrink-0 px-3 text-sm font-semibold ${
+            className={`h-11 min-w-11 shrink-0 px-3 text-sm ${
               isSoundEnabled
-                ? "border-green-700/30 bg-green-50 text-green-800 hover:bg-green-100"
-                : "border-line text-ink-600 hover:bg-cream-100"
+                ? "border-success/30 bg-success-bg text-success hover:bg-success-bg hover:text-success"
+                : "border-line bg-card text-ink-600 hover:bg-cream-100 hover:text-ink-900"
             }`}
           >
-            {isSoundEnabled ? (
-              <Bell className="size-4 text-green-700 sm:mr-1.5" aria-hidden />
-            ) : (
-              <BellOff className="size-4 text-ink-400 sm:mr-1.5" aria-hidden />
-            )}
+            {isSoundEnabled ? <Bell className="size-4" aria-hidden /> : <BellOff className="size-4" aria-hidden />}
             <span className="sr-only sm:not-sr-only">{isSoundEnabled ? "Suara Aktif" : "Aktifkan Suara"}</span>
           </Button>
-
-          {/* Tombol Sinkronisasi Manual */}
           <Button
             type="button"
             variant="outline"
-            size="sm"
             onClick={refreshOrders}
             disabled={isRefreshing}
             aria-label="Segarkan daftar pesanan"
             title="Segarkan daftar pesanan"
-            className="size-11 shrink-0 border-line px-0 text-ink-600 hover:bg-cream-100"
+            className="size-11 shrink-0 border-line bg-card px-0 text-ink-600 hover:bg-cream-100 hover:text-ink-900"
           >
             <RefreshCw className={`size-4 ${isRefreshing ? "animate-spin motion-reduce:animate-none" : ""}`} aria-hidden />
           </Button>
         </div>
       </div>
 
-      {/* Render salah satu tampilan: Tablet & Desktop (Kanban 3 Kolom) atau Mobile (Tab + 1 Kolom) */}
-      {isDesktop ? (
-        /* TAMPILAN TABLET & DESKTOP (≥ 640 px): Kanban 3 Kolom */
-        <div className="grid grid-cols-3 gap-4.5 items-start">
-          {/* Kolom 1: Pesanan Baru */}
-          <div className="flex flex-col gap-3 rounded-xl border border-line bg-cream-50/70 p-3.5">
-            <div className="flex items-center justify-between border-b border-line/60 pb-2.5">
-              <div className="flex items-center gap-2">
-                <span className="size-2.5 rounded-full bg-warning" />
-                <h2 className="font-display text-sm font-bold text-ink-900">
-                  Pesanan Baru
-                </h2>
-              </div>
-              <span className="rounded-full bg-card border border-line px-2 py-0.5 text-xs font-bold text-ink-600">
-                {ordersBaru.length}
-              </span>
-            </div>
-
-            <div className="flex flex-col gap-3 min-h-[200px]">
-              {ordersBaru.length > 0 ? (
-                ordersBaru.map((order) => (
-                  <OrderCard
-                    key={order.id}
-                    order={order}
-                    isNew={newOrderIds.has(order.id)}
-                    onOrderUpdated={handleOrderUpdated}
-                  />
-                ))
-              ) : (
-                <div className="flex flex-col items-center justify-center p-6 text-center text-ink-400">
-                  <Sparkles className="size-6 text-ink-400 mb-1" aria-hidden />
-                  <p className="text-xs font-medium">Tidak ada pesanan baru</p>
+      {isKanban ? (
+        /* Tablet & desktop (≥ 768 px): kanban 3 kolom */
+        <div className="grid grid-cols-3 items-start gap-3 lg:gap-4">
+          {columns.map((col) => (
+            <section
+              key={col.key}
+              aria-labelledby={`kolom-${col.key}`}
+              className="flex min-w-0 flex-col gap-2.5 rounded-2xl bg-cream-100 p-2 lg:p-2.5"
+            >
+              <div className="flex items-center justify-between px-1.5 pt-1">
+                <div className="flex min-w-0 items-center gap-2">
+                  <span aria-hidden className={`size-2.5 shrink-0 rounded-full ${col.dot}`} />
+                  <h2 id={`kolom-${col.key}`} className="truncate text-sm font-bold text-ink-900">
+                    {col.title}
+                  </h2>
                 </div>
-              )}
-            </div>
-          </div>
-
-          {/* Kolom 2: Sedang Dimasak */}
-          <div className="flex flex-col gap-3 rounded-xl border border-line bg-cream-50/70 p-3.5">
-            <div className="flex items-center justify-between border-b border-line/60 pb-2.5">
-              <div className="flex items-center gap-2">
-                <Flame className="size-3.5 text-brown-700" aria-hidden />
-                <h2 className="font-display text-sm font-bold text-ink-900">
-                  Sedang Dimasak
-                </h2>
+                <span className="rounded-full bg-card px-2 py-0.5 text-xs font-bold text-ink-600 tabular-nums">
+                  {col.orders.length}
+                </span>
               </div>
-              <span className="rounded-full bg-card border border-line px-2 py-0.5 text-xs font-bold text-ink-600">
-                {ordersDimasak.length}
-              </span>
-            </div>
-
-            <div className="flex flex-col gap-3 min-h-[200px]">
-              {ordersDimasak.length > 0 ? (
-                ordersDimasak.map((order) => (
-                  <OrderCard
-                    key={order.id}
-                    order={order}
-                    isNew={newOrderIds.has(order.id)}
-                    onOrderUpdated={handleOrderUpdated}
-                  />
-                ))
-              ) : (
-                <div className="flex flex-col items-center justify-center p-6 text-center text-ink-400">
-                  <Utensils className="size-6 text-ink-400 mb-1" aria-hidden />
-                  <p className="text-xs font-medium">Dapur sedang santai</p>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Kolom 3: Siap Diambil */}
-          <div className="flex flex-col gap-3 rounded-xl border border-line bg-cream-50/70 p-3.5">
-            <div className="flex items-center justify-between border-b border-line/60 pb-2.5">
-              <div className="flex items-center gap-2">
-                <span className="size-2.5 rounded-full bg-green-700" />
-                <h2 className="font-display text-sm font-bold text-ink-900">
-                  Siap Diambil
-                </h2>
+              <div className="flex min-h-40 flex-col gap-2.5">
+                {renderCards(col.orders)}
+                {col.orders.length === 0 && (
+                  <p className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-line px-3 py-8 text-center text-xs font-medium text-ink-600">
+                    {col.empty}
+                  </p>
+                )}
               </div>
-              <span className="rounded-full bg-card border border-line px-2 py-0.5 text-xs font-bold text-ink-600">
-                {ordersSiap.length}
-              </span>
-            </div>
-
-            <div className="flex flex-col gap-3 min-h-[200px]">
-              {ordersSiap.length > 0 ? (
-                ordersSiap.map((order) => (
-                  <OrderCard
-                    key={order.id}
-                    order={order}
-                    isNew={newOrderIds.has(order.id)}
-                    onOrderUpdated={handleOrderUpdated}
-                  />
-                ))
-              ) : (
-                <div className="flex flex-col items-center justify-center p-6 text-center text-ink-400">
-                  <p className="text-xs font-medium">Belum ada pesanan siap</p>
-                </div>
-              )}
-            </div>
-          </div>
+            </section>
+          ))}
         </div>
       ) : (
-        /* TAMPILAN MOBILE (< 640 px): Filter Tab Bar + 1 Kolom Vertikal */
+        /* HP (< 768 px): filter status tersegmentasi + satu kolom */
         <div className="flex flex-col gap-4">
-          {/* Tab Filter Status */}
-          <div className="flex rounded-lg border border-line bg-card p-1 text-xs font-semibold">
-            <button
-              type="button"
-              onClick={() => setMobileTab("semua")}
-              className={`flex-1 py-1.5 text-center rounded-md transition ${
-                mobileTab === "semua"
-                  ? "bg-green-700 text-white shadow-xs font-bold"
-                  : "text-ink-600 hover:text-ink-900"
-              }`}
-            >
-              Semua ({orders.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setMobileTab("baru")}
-              className={`flex-1 py-1.5 text-center rounded-md transition ${
-                mobileTab === "baru"
-                  ? "bg-green-700 text-white shadow-xs font-bold"
-                  : "text-ink-600 hover:text-ink-900"
-              }`}
-            >
-              Baru ({ordersBaru.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setMobileTab("dimasak")}
-              className={`flex-1 py-1.5 text-center rounded-md transition ${
-                mobileTab === "dimasak"
-                  ? "bg-green-700 text-white shadow-xs font-bold"
-                  : "text-ink-600 hover:text-ink-900"
-              }`}
-            >
-              Dimasak ({ordersDimasak.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setMobileTab("siap")}
-              className={`flex-1 py-1.5 text-center rounded-md transition ${
-                mobileTab === "siap"
-                  ? "bg-green-700 text-white shadow-xs font-bold"
-                  : "text-ink-600 hover:text-ink-900"
-              }`}
-            >
-              Siap ({ordersSiap.length})
-            </button>
+          <div role="group" aria-label="Saring status pesanan" className="grid grid-cols-4 gap-1 rounded-xl bg-cream-100 p-1">
+            {([{ key: "semua", short: "Semua", orders }, ...columns] as const).map((tab) => {
+              const active = mobileTab === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => setMobileTab(tab.key)}
+                  aria-pressed={active}
+                  aria-label={`${tab.short} (${tab.orders.length})`}
+                  className={`relative flex min-h-11 items-center justify-center gap-1 rounded-lg px-1 text-[13px] transition-colors focus-visible:ring-2 focus-visible:ring-green-700 focus-visible:outline-none ${
+                    active ? "font-bold text-green-900" : "font-semibold text-ink-600 hover:text-ink-900"
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="admin-status-filter"
+                      aria-hidden
+                      className="absolute inset-0 rounded-lg bg-card shadow-card"
+                      transition={{ type: "spring", stiffness: 500, damping: 40 }}
+                    />
+                  )}
+                  <span className="relative">{tab.short}</span>
+                  <span className="relative text-xs font-semibold text-ink-600 tabular-nums">{tab.orders.length}</span>
+                </button>
+              );
+            })}
           </div>
 
-          {/* Daftar Kartu Pesanan di Mobile */}
           {mobileFilteredOrders.length > 0 ? (
-            <div className="flex flex-col gap-3.5">
-              {mobileFilteredOrders.map((order) => (
-                <OrderCard
-                  key={order.id}
-                  order={order}
-                  isNew={newOrderIds.has(order.id)}
-                  onOrderUpdated={handleOrderUpdated}
-                />
-              ))}
-            </div>
+            <div className="flex flex-col gap-3">{renderCards(mobileFilteredOrders)}</div>
           ) : (
-            <div className="rounded-xl border border-line bg-card p-8 text-center">
-              <Utensils className="mx-auto size-10 text-ink-400 mb-2" aria-hidden />
+            <div className="rounded-lg border border-dashed border-line bg-card px-6 py-10 text-center">
+              <Utensils className="mx-auto mb-2 size-8 text-ink-600" aria-hidden />
               <p className="font-semibold text-ink-900">Belum ada pesanan aktif</p>
-              <p className="text-xs text-ink-600 mt-1">
-                Pesanan baru yang masuk akan otomatis tampil di sini.
-              </p>
+              <p className="mt-1 text-sm text-ink-600">Pesanan baru yang masuk akan otomatis tampil di sini.</p>
             </div>
           )}
         </div>

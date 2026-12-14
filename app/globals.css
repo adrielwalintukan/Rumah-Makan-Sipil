@@ -175,7 +175,7 @@
 
   /* Reset layout wrapper admin agar tidak memiliki padding/margin/min-height */
   body > div,
-  .md\:pl-64,
+  .admin-shell,
   main:not(#poster-print-target *):not(#poster-print-target),
   .poster-preview-wrapper,
   .poster-preview-container {

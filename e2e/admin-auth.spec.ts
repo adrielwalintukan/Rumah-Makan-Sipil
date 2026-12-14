@@ -111,8 +111,9 @@ test("pemilik resmi berhasil login, melihat navigasi dashboard, dan bisa logout"
   await expect(page).toHaveURL(/\/admin\/menu/);
   await expect(page.getByRole("heading", { level: 1, name: "Kelola Menu" })).toBeVisible();
 
-  // Tombol Logout berfungsi
-  const logoutBtn = page.getByRole("button", { name: /Keluar/i }).first();
+  // Tombol Logout berfungsi (di HP ada di panel "Lainnya", jauh dari jempol saat bekerja)
+  await mobileNav.getByRole("button", { name: "Lainnya" }).click();
+  const logoutBtn = page.getByRole("dialog", { name: "Menu lainnya" }).getByRole("button", { name: /Keluar/i });
   await expect(logoutBtn).toBeVisible();
   await logoutBtn.click();
 
