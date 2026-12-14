@@ -51,18 +51,18 @@ test("alur checkout lengkap dari keranjang sampai pesanan berhasil dibuat (360 p
   await expect(page).toHaveURL("/checkout");
 
   // 3. Halaman Checkout: verifikasi elemen
-  await expect(page.getByRole("heading", { level: 1, name: "Checkout Pesanan" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Konfirmasi Pesanan" })).toBeVisible();
   await expect(page.getByText(/1x Nasi Telur/)).toBeVisible();
 
   // Pilih Bungkus
   await page.getByRole("radio", { name: "Bungkus" }).click();
-  await expect(page.getByRole("radio", { name: "Bungkus" })).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByRole("radio", { name: "Bungkus" })).toBeChecked();
 
   // Isi Nama dan No HP
-  const nameInput = page.getByLabel(/NAMA PEMESAN/);
+  const nameInput = page.getByLabel(/Nama pemesan/i);
   await nameInput.fill("Budi Santoso");
 
-  const phoneInput = page.getByLabel(/NO. WHATSAPP \/ HP/);
+  const phoneInput = page.getByLabel(/No\. WhatsApp \/ HP/i);
   await phoneInput.fill("081234567890");
 
   // Pilih QRIS
@@ -75,7 +75,7 @@ test("alur checkout lengkap dari keranjang sampai pesanan berhasil dibuat (360 p
 
   // 5. Berhasil: diarahkan ke /pesanan/[token]
   await expect(page).toHaveURL(/\/pesanan\/[a-zA-Z0-9_-]+/);
-  await expect(page.getByText("Pesanan Berhasil Dibuat!")).toBeVisible();
+  await expect(page.getByText(/Pesanan berhasil dibuat/i)).toBeVisible();
   await expect(page.getByText("Budi Santoso")).toBeVisible();
   await expect(page.getByText("Bungkus")).toBeVisible();
   await expect(page.getByText("QRIS", { exact: true })).toBeVisible();
@@ -92,7 +92,7 @@ test("checkout menampilkan peringatan jika nama kosong", async ({ page }) => {
   await card.getByRole("button", { name: "Tambah Nasi Telur" }).click();
 
   await page.goto("/checkout");
-  await expect(page.getByRole("heading", { level: 1, name: "Checkout Pesanan" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Konfirmasi Pesanan" })).toBeVisible();
 
   // Langsung klik submit tanpa mengisi nama
   const submitBtn = page.getByRole("button", { name: /Pesan Sekarang/ });

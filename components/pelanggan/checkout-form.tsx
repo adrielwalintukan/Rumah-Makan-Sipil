@@ -6,11 +6,13 @@ import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   Banknote,
-  ChevronRight,
+  Check,
+  Pencil,
   QrCode,
   ShoppingBag,
   Store,
   UtensilsCrossed,
+  type LucideIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -46,12 +48,14 @@ export function CheckoutForm({ categories, isOpen }: CheckoutFormProps) {
 
   if (lines.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-4 py-16 text-center">
-        <ShoppingBag className="size-12 text-brown-500/60" aria-hidden />
-        <h2 className="text-xl font-bold text-green-900">Keranjang masih kosong</h2>
-        <p className="text-ink-600">Pilih menu terlebih dahulu sebelum melakukan checkout.</p>
-        <Button asChild className="mt-2">
-          <Link href="/">Lihat Menu</Link>
+      <div className="flex flex-col items-center gap-3 py-16 text-center">
+        <span className="flex size-16 items-center justify-center rounded-2xl bg-cream-100">
+          <ShoppingBag className="size-8 text-brown-700" aria-hidden />
+        </span>
+        <h2 className="mt-1 text-lg font-bold text-green-900">Keranjang masih kosong</h2>
+        <p className="text-ink-600">Pilih menu dulu sebelum memesan.</p>
+        <Button asChild className="mt-3 px-6">
+          <Link href="/">Lihat menu</Link>
         </Button>
       </div>
     );
@@ -141,243 +145,282 @@ export function CheckoutForm({ categories, isOpen }: CheckoutFormProps) {
     }
   };
 
+  const section = "surface flex flex-col gap-4 rounded-2xl p-4 sm:p-5";
+  const sectionTitle = "font-display text-lg font-extrabold text-green-900";
+
   return (
-    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6">
-      {!isOpen && (
-        <div
-          role="alert"
-          className="flex items-center gap-3 rounded-lg border border-warning bg-warning-bg p-4 text-sm font-medium text-ink-900"
-        >
-          <Store className="size-5 shrink-0 text-warning" aria-hidden />
-          <span>Toko sedang tutup. Pemesanan tidak dapat dikirim saat ini.</span>
-        </div>
-      )}
-
-      {hasUnavailable && (
-        <div
-          role="alert"
-          className="flex items-center justify-between gap-3 rounded-lg border border-danger bg-danger-bg p-4 text-sm text-ink-900"
-        >
-          <div className="flex items-center gap-2">
-            <AlertCircle className="size-5 shrink-0 text-danger" aria-hidden />
-            <span>Ada menu yang sedang habis di keranjang kamu.</span>
-          </div>
-          <Link href="/keranjang" className="font-semibold text-danger underline hover:text-danger/80">
-            Perbaiki
-          </Link>
-        </div>
-      )}
-
-      {submitError && (
-        <div
-          role="alert"
-          className="flex items-start gap-2 rounded-lg border border-danger bg-danger-bg p-4 text-sm font-medium text-danger"
-        >
-          <AlertCircle className="size-5 shrink-0" aria-hidden />
-          <span>{submitError}</span>
-        </div>
-      )}
-
-      {/* 1. Jenis Pesanan (Kartu Pilihan Besar) */}
-      <fieldset className="flex flex-col gap-2">
-        <legend className="text-sm font-bold tracking-wide text-ink-900">
-          JENIS PESANAN <span className="text-danger">*</span>
-        </legend>
-        <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Pilih jenis pesanan">
-          <button
-            type="button"
-            role="radio"
-            aria-checked={orderType === "dine_in"}
-            onClick={() => setOrderType("dine_in")}
-            className={`flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-lg border p-3 text-center transition-all ${
-              orderType === "dine_in"
-                ? "border-green-700 bg-green-100/60 font-semibold text-green-900 ring-2 ring-green-700/20"
-                : "border-line bg-card text-ink-900 hover:bg-cream-100/50"
-            }`}
-          >
-            <UtensilsCrossed className="size-5 text-green-700" aria-hidden />
-            <span className="text-base">Makan di sini</span>
-          </button>
-
-          <button
-            type="button"
-            role="radio"
-            aria-checked={orderType === "takeaway"}
-            onClick={() => setOrderType("takeaway")}
-            className={`flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-lg border p-3 text-center transition-all ${
-              orderType === "takeaway"
-                ? "border-green-700 bg-green-100/60 font-semibold text-green-900 ring-2 ring-green-700/20"
-                : "border-line bg-card text-ink-900 hover:bg-cream-100/50"
-            }`}
-          >
-            <ShoppingBag className="size-5 text-green-700" aria-hidden />
-            <span className="text-base">Bungkus</span>
-          </button>
-        </div>
-      </fieldset>
-
-      {/* 2. Data Pemesan */}
+    <form
+      onSubmit={handleSubmit}
+      noValidate
+      className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_23rem] lg:items-start lg:gap-6"
+    >
+      {/* Kolom kiri (desktop): isian. Di HP semua bagian satu kolom. */}
       <div className="flex flex-col gap-4">
-        <div>
-          <label htmlFor="customer-name" className="block text-sm font-bold tracking-wide text-ink-900">
-            NAMA PEMESAN <span className="text-danger">*</span>
-          </label>
-          <p className="mb-2 text-xs text-ink-600">Dipanggil saat pesanan siap di kasir</p>
-          <Input
-            id="customer-name"
-            name="customer_name"
-            type="text"
-            required
-            maxLength={30}
-            placeholder="Contoh: Budi Santoso"
-            value={customerName}
-            onChange={(e) => {
-              setCustomerName(e.target.value);
-              if (nameError) setNameError(null);
-            }}
-            aria-invalid={!!nameError}
-            aria-describedby={nameError ? "name-error" : undefined}
-          />
-          {nameError && (
-            <p id="name-error" className="mt-1.5 flex items-center gap-1 text-xs font-medium text-danger">
-              <AlertCircle className="size-3.5 shrink-0" aria-hidden />
-              <span>{nameError}</span>
-            </p>
-          )}
+        {!isOpen && (
+          <div
+            role="alert"
+            className="flex items-center gap-3 rounded-2xl border border-warning/30 bg-warning-bg p-4 text-sm font-medium text-ink-900"
+          >
+            <Store className="size-5 shrink-0 text-warning" aria-hidden />
+            <span>Toko sedang tutup. Pemesanan tidak dapat dikirim saat ini.</span>
+          </div>
+        )}
+
+        {hasUnavailable && (
+          <div
+            role="alert"
+            className="flex items-center justify-between gap-3 rounded-2xl border border-danger/30 bg-danger-bg p-4 text-sm text-ink-900"
+          >
+            <div className="flex items-center gap-2">
+              <AlertCircle className="size-5 shrink-0 text-danger" aria-hidden />
+              <span>Ada menu yang sedang habis di keranjang kamu.</span>
+            </div>
+            <Link href="/keranjang" className="inline-flex min-h-11 items-center font-semibold text-danger underline hover:text-danger/80">
+              Perbaiki
+            </Link>
+          </div>
+        )}
+
+        {/* 1. Jenis pesanan */}
+        <fieldset className={section}>
+          <legend className={`${sectionTitle} float-left w-full`}>Mau makan di mana?</legend>
+          <div className="grid grid-cols-2 gap-3">
+            <ChoiceCard
+              name="order_type"
+              checked={orderType === "dine_in"}
+              onChange={() => setOrderType("dine_in")}
+              icon={UtensilsCrossed}
+              title="Makan di sini"
+              layout="stack"
+            />
+            <ChoiceCard
+              name="order_type"
+              checked={orderType === "takeaway"}
+              onChange={() => setOrderType("takeaway")}
+              icon={ShoppingBag}
+              title="Bungkus"
+              layout="stack"
+            />
+          </div>
+        </fieldset>
+
+        {/* 2. Data pemesan */}
+        <div className={section}>
+          <h2 className={sectionTitle}>Data pemesan</h2>
+          <div>
+            <label htmlFor="customer-name" className="block font-semibold text-ink-900">
+              Nama pemesan <span className="text-danger" aria-hidden>*</span>
+            </label>
+            <p id="name-hint" className="mb-2 text-sm text-ink-600">Dipanggil saat pesanan siap.</p>
+            <Input
+              id="customer-name"
+              name="customer_name"
+              type="text"
+              required
+              maxLength={30}
+              autoComplete="given-name"
+              placeholder="Contoh: Budi"
+              value={customerName}
+              onChange={(e) => {
+                setCustomerName(e.target.value);
+                if (nameError) setNameError(null);
+              }}
+              aria-invalid={!!nameError}
+              aria-describedby={nameError ? "name-hint name-error" : "name-hint"}
+            />
+            {nameError && (
+              <p id="name-error" className="mt-1.5 flex items-center gap-1.5 text-sm font-medium text-danger">
+                <AlertCircle className="size-4 shrink-0" aria-hidden />
+                <span>{nameError}</span>
+              </p>
+            )}
+          </div>
+
+          <div>
+            <label htmlFor="customer-phone" className="block font-semibold text-ink-900">
+              No. WhatsApp / HP <span className="font-normal text-ink-600">(opsional)</span>
+            </label>
+            <p id="phone-hint" className="mb-2 text-sm text-ink-600">Untuk konfirmasi bila ada menu yang habis.</p>
+            <Input
+              id="customer-phone"
+              name="customer_phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              placeholder="08xxxxxxxxxx"
+              value={customerPhone}
+              onChange={(e) => {
+                setCustomerPhone(e.target.value);
+                if (phoneError) setPhoneError(null);
+              }}
+              aria-invalid={!!phoneError}
+              aria-describedby={phoneError ? "phone-hint phone-error" : "phone-hint"}
+            />
+            {phoneError && (
+              <p id="phone-error" className="mt-1.5 flex items-center gap-1.5 text-sm font-medium text-danger">
+                <AlertCircle className="size-4 shrink-0" aria-hidden />
+                <span>{phoneError}</span>
+              </p>
+            )}
+          </div>
         </div>
 
-        <div>
-          <label htmlFor="customer-phone" className="block text-sm font-bold tracking-wide text-ink-900">
-            NO. WHATSAPP / HP <span className="font-normal text-ink-400">(Opsional)</span>
-          </label>
-          <p className="mb-2 text-xs text-ink-600">Untuk konfirmasi jika ada menu yang habis</p>
-          <Input
-            id="customer-phone"
-            name="customer_phone"
-            type="tel"
-            placeholder="08xxxxxxxxxx"
-            value={customerPhone}
-            onChange={(e) => {
-              setCustomerPhone(e.target.value);
-              if (phoneError) setPhoneError(null);
-            }}
-            aria-invalid={!!phoneError}
-            aria-describedby={phoneError ? "phone-error" : undefined}
-          />
-          {phoneError && (
-            <p id="phone-error" className="mt-1.5 flex items-center gap-1 text-xs font-medium text-danger">
-              <AlertCircle className="size-3.5 shrink-0" aria-hidden />
-              <span>{phoneError}</span>
-            </p>
-          )}
-        </div>
+        {/* 3. Metode pembayaran */}
+        <fieldset className={section}>
+          <legend className={`${sectionTitle} float-left w-full`}>Cara bayar</legend>
+          <div className="flex flex-col gap-3">
+            <ChoiceCard
+              name="payment_method"
+              checked={paymentMethod === "qris"}
+              onChange={() => setPaymentMethod("qris")}
+              icon={QrCode}
+              title="QRIS (DANA Bisnis)"
+              description="Semua bank & e-wallet: GoPay, OVO, ShopeePay, DANA"
+            />
+            <ChoiceCard
+              name="payment_method"
+              checked={paymentMethod === "cash"}
+              onChange={() => setPaymentMethod("cash")}
+              icon={Banknote}
+              title="Cash / Tunai"
+              description="Bayar langsung di kasir saat mengambil pesanan"
+            />
+          </div>
+        </fieldset>
       </div>
 
-      {/* 3. Metode Pembayaran (Kartu Pilihan Besar) */}
-      <fieldset className="flex flex-col gap-2">
-        <legend className="text-sm font-bold tracking-wide text-ink-900">
-          METODE PEMBAYARAN <span className="text-danger">*</span>
-        </legend>
-        <div className="flex flex-col gap-3" role="radiogroup" aria-label="Pilih metode pembayaran">
-          <button
-            type="button"
-            role="radio"
-            aria-checked={paymentMethod === "qris"}
-            onClick={() => setPaymentMethod("qris")}
-            className={`flex min-h-16 items-center gap-3.5 rounded-lg border p-3.5 text-left transition-all ${
-              paymentMethod === "qris"
-                ? "border-green-700 bg-green-100/60 font-semibold text-green-900 ring-2 ring-green-700/20"
-                : "border-line bg-card text-ink-900 hover:bg-cream-100/50"
-            }`}
-          >
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-green-700 text-white">
-              <QrCode className="size-5" aria-hidden />
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-base font-bold text-ink-900">QRIS (DANA Bisnis)</p>
-              <p className="text-xs text-ink-600">Bisa semua bank, GoPay, OVO, ShopeePay, DANA</p>
-            </div>
-          </button>
+      {/* Kolom kanan (desktop): ringkasan + total, ikut menempel saat digulir. Di HP `contents`
+          supaya panel total tetap menempel di bawah layar sepanjang formulir. */}
+      <div className="contents lg:sticky lg:top-6 lg:flex lg:flex-col lg:gap-4">
+        {/* 4. Ringkasan pesanan */}
+        <div className={section}>
+          <div className="flex items-center justify-between">
+            <h2 className={sectionTitle}>Ringkasan pesanan</h2>
+            <Link
+              href="/keranjang"
+              className="-mr-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-green-700 hover:bg-green-50 focus-visible:ring-2 focus-visible:ring-green-700 focus-visible:outline-none"
+            >
+              <Pencil className="size-3.5" aria-hidden />
+              Ubah
+            </Link>
+          </div>
 
-          <button
-            type="button"
-            role="radio"
-            aria-checked={paymentMethod === "cash"}
-            onClick={() => setPaymentMethod("cash")}
-            className={`flex min-h-16 items-center gap-3.5 rounded-lg border p-3.5 text-left transition-all ${
-              paymentMethod === "cash"
-                ? "border-green-700 bg-green-100/60 font-semibold text-green-900 ring-2 ring-green-700/20"
-                : "border-line bg-card text-ink-900 hover:bg-cream-100/50"
-            }`}
-          >
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-brown-700 text-white">
-              <Banknote className="size-5" aria-hidden />
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-base font-bold text-ink-900">Cash / Tunai</p>
-              <p className="text-xs text-ink-600">Bayar langsung di kasir saat mengambil pesanan</p>
-            </div>
-          </button>
-        </div>
-      </fieldset>
-
-      {/* 4. Ringkasan Pesanan */}
-      <div className="flex flex-col gap-3 glass rounded-lg p-4">
-        <div className="flex items-center justify-between">
-          <h3 className="text-sm font-bold tracking-wide text-ink-900">RINGKASAN PESANAN</h3>
-          <Link
-            href="/keranjang"
-            className="inline-flex items-center text-xs font-semibold text-green-700 hover:underline"
-          >
-            Ubah <ChevronRight className="size-3" aria-hidden />
-          </Link>
+          <ul className="-mt-1 divide-y divide-line">
+            {lines.map(({ key, line, item, options, subtotal, available }) => {
+              const name = item?.name ?? "Menu tidak tersedia";
+              return (
+                <li key={key} className="flex items-start justify-between gap-3 py-2.5 text-sm">
+                  <div className="min-w-0">
+                    <p className={`font-medium ${available ? "text-ink-900" : "text-danger line-through"}`}>
+                      {line.quantity}x {name}
+                    </p>
+                    {options.length > 0 && (
+                      <p className="text-ink-600">{options.map((o) => o.name).join(", ")}</p>
+                    )}
+                    {line.note && <p className="text-ink-600 italic">“{line.note}”</p>}
+                  </div>
+                  <span className="shrink-0 font-semibold text-ink-900 tabular-nums">
+                    {available ? formatRupiah(subtotal) : "Habis"}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
         </div>
 
-        <ul className="divide-y divide-line/60">
-          {lines.map(({ key, line, item, options, subtotal, available }) => {
-            const name = item?.name ?? "Menu tidak tersedia";
-            return (
-              <li key={key} className="flex items-start justify-between py-2 text-sm">
-                <div className="min-w-0 pr-2">
-                  <p className={`font-medium ${available ? "text-ink-900" : "text-danger line-through"}`}>
-                    {line.quantity}x {name}
-                  </p>
-                  {options.length > 0 && (
-                    <p className="text-xs text-ink-600">{options.map((o) => o.name).join(", ")}</p>
-                  )}
-                  {line.note && <p className="text-xs text-ink-600 italic">“{line.note}”</p>}
-                </div>
-                <span className="shrink-0 font-semibold text-ink-900 tabular-nums">
-                  {available ? formatRupiah(subtotal) : "Habis"}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
+        {submitError && (
+          <div
+            role="alert"
+            className="flex items-start gap-2 rounded-2xl border border-danger/30 bg-danger-bg p-4 text-sm font-medium text-danger"
+          >
+            <AlertCircle className="size-5 shrink-0" aria-hidden />
+            <span>{submitError}</span>
+          </div>
+        )}
 
-        <div className="mt-2 flex items-center justify-between border-t border-line pt-3">
-          <span className="text-base font-bold text-ink-900">Total Pembayaran</span>
-          <span data-testid="checkout-total" className="text-xl font-bold text-green-900 tabular-nums">
-            {formatRupiah(total)}
-          </span>
+        {/* 5. Total + kirim: menempel di bawah layar (zona jempol). */}
+        <div className="sticky bottom-0 -mx-4 border-t border-line bg-cream-50/95 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-md sm:mx-0 sm:rounded-t-2xl sm:border-x lg:static lg:rounded-2xl lg:border lg:bg-card lg:p-5 lg:shadow-card lg:backdrop-blur-none">
+          <div className="mb-3 flex items-baseline justify-between">
+            <span className="text-ink-600">Total pembayaran</span>
+            <span data-testid="checkout-total" className="font-display text-2xl font-extrabold text-green-900 tabular-nums">
+              {formatRupiah(total)}
+            </span>
+          </div>
+          <Button
+            type="submit"
+            disabled={isSubmitting || !isOpen || hasUnavailable}
+            className="w-full text-base font-bold"
+            size="lg"
+          >
+            {isSubmitting
+              ? "Memproses pesanan..."
+              : !isOpen
+                ? "Toko sedang tutup"
+                : hasUnavailable
+                  ? "Menu habis di keranjang"
+                  : `Pesan Sekarang · ${formatRupiah(total)}`}
+          </Button>
         </div>
       </div>
-
-      {/* 5. Tombol Submit */}
-      <Button
-        type="submit"
-        disabled={isSubmitting || !isOpen || hasUnavailable}
-        className="w-full text-base font-bold"
-        size="lg"
-      >
-        {isSubmitting
-          ? "Memproses pesanan..."
-          : !isOpen
-            ? "Toko sedang tutup"
-            : hasUnavailable
-              ? "Menu habis di keranjang"
-              : `Pesan Sekarang · ${formatRupiah(total)}`}
-      </Button>
     </form>
+  );
+}
+
+/**
+ * Kartu pilihan besar (design-system §6.7) di atas radio asli: keyboard (panah) & pembaca layar bekerja
+ * seperti radio biasa. Input transparan menutupi kartu agar ketukan di mana pun memilihnya.
+ */
+function ChoiceCard({
+  name,
+  checked,
+  onChange,
+  icon: Icon,
+  title,
+  description,
+  layout = "row",
+}: {
+  name: string;
+  checked: boolean;
+  onChange: () => void;
+  icon: LucideIcon;
+  title: string;
+  description?: string;
+  layout?: "row" | "stack";
+}) {
+  return (
+    <label
+      className={`relative flex min-h-16 cursor-pointer items-center gap-3 rounded-xl border p-3.5 transition-[border-color,background-color,box-shadow] has-focus-visible:ring-2 has-focus-visible:ring-green-700 has-focus-visible:ring-offset-2 ${
+        layout === "stack" ? "flex-col justify-center text-center" : ""
+      } ${checked ? "border-green-700 bg-green-50 shadow-[inset_0_0_0_1px_var(--color-green-700)]" : "border-line bg-card hover:bg-cream-100"}`}
+    >
+      <input
+        type="radio"
+        name={name}
+        checked={checked}
+        onChange={onChange}
+        className="absolute inset-0 z-10 size-full cursor-pointer appearance-none rounded-xl opacity-0"
+      />
+      <span
+        className={`flex size-10 shrink-0 items-center justify-center rounded-lg transition-colors ${
+          checked ? "bg-green-700 text-cream-50" : "bg-cream-100 text-green-700"
+        }`}
+      >
+        <Icon className="size-5" aria-hidden />
+      </span>
+      <span className={`min-w-0 ${layout === "row" ? "flex-1" : ""}`}>
+        <span className="block font-bold text-ink-900">{title}</span>
+        {description && <span className="block text-sm text-ink-600">{description}</span>}
+      </span>
+      {layout === "row" && (
+        <span
+          aria-hidden
+          className={`flex size-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
+            checked ? "border-green-700 bg-green-700 text-cream-50" : "border-line"
+          }`}
+        >
+          {checked && <Check className="size-3.5" strokeWidth={3} />}
+        </span>
+      )}
+    </label>
   );
 }
