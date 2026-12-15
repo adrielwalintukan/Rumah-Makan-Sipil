@@ -12,11 +12,11 @@ const settings: StoreSettings = {
 };
 
 describe("PromoCarousel", () => {
-  it("menampilkan 2 slide info dengan label posisi untuk pembaca layar", () => {
+  it("menampilkan 3 slide dengan label posisi untuk pembaca layar", () => {
     const html = renderToString(<PromoCarousel settings={settings} />);
     expect(html).toContain('aria-roledescription="carousel"');
-    expect(html.match(/aria-roledescription="slide"/g)).toHaveLength(2);
-    expect(html).toContain("1 dari 2: Paket Makanan Dos");
+    expect(html.match(/aria-roledescription="slide"/g)).toHaveLength(3);
+    expect(html).toContain("1 dari 3: Paket Makanan Dos");
   });
 
   it("tombol Paket Dos membuka WhatsApp toko dengan pesan terisi (US-07)", () => {
@@ -54,8 +54,8 @@ describe("PromoCarousel", () => {
         onPick={() => {}}
       />,
     );
-    expect(html.match(/aria-roledescription="slide"/g)).toHaveLength(4);
-    expect(html).toContain("1 dari 4: Nasi Campur");
+    expect(html.match(/aria-roledescription="slide"/g)).toHaveLength(5);
+    expect(html).toContain("1 dari 5: Nasi Campur");
     expect(html).toContain("Menu unggulan");
     expect(html).toContain('aria-label="Pilih Nasi Campur"');
     expect(html).toContain('aria-label="Tambah Teh Manis"');
@@ -65,7 +65,7 @@ describe("PromoCarousel", () => {
     const html = renderToString(
       <PromoCarousel settings={settings} featured={[{ item: teh, category: "Minuman" }]} canOrder={false} onPick={() => {}} />,
     );
-    expect(html).toContain("1 dari 3: Teh Manis");
+    expect(html).toContain("1 dari 4: Teh Manis");
     expect(html).not.toContain('aria-label="Tambah Teh Manis"');
   });
 });

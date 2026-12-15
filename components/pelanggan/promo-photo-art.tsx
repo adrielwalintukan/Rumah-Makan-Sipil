@@ -16,6 +16,18 @@ export function DosPhotoArt() {
   );
 }
 
+/** Pesan dari HP: bingkai ponsel dengan screenshot halaman ini, utuh di tengah area ilustrasi banner. */
+export function PhoneShotArt() {
+  return (
+    <div className="relative h-full w-full max-w-56">
+      <div className="absolute top-1/2 left-1/2 aspect-[9/19] h-[88%] -translate-x-1/2 -translate-y-1/2 rotate-6 overflow-hidden rounded-[1.6rem] border-[5px] border-neutral-900 bg-neutral-900 shadow-2xl ring-1 ring-white/30">
+        <Image src="/promo/hp-screen.jpg" alt="" fill unoptimized sizes="130px" className="object-cover object-top" />
+        <div className="absolute top-1.5 left-1/2 h-1.5 w-7 -translate-x-1/2 rounded-full bg-neutral-900" />
+      </div>
+    </div>
+  );
+}
+
 /** Bayar: kartu QRIS contoh (QR dummy, bukan merchant sungguhan) bergaya standar QRIS. */
 export function QrisCardArt() {
   return (

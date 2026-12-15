@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
-import { ChevronLeft, ChevronRight, Plus, Star } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, Plus, Star } from "lucide-react";
 import { MenuPhoto } from "@/components/pelanggan/menu-photo";
 import { WhatsAppGlyph } from "@/components/pelanggan/promo-art";
-import { DosPhotoArt, QrisCardArt } from "@/components/pelanggan/promo-photo-art";
+import { DosPhotoArt, PhoneShotArt, QrisCardArt } from "@/components/pelanggan/promo-photo-art";
 import { formatRupiah } from "@/lib/format";
 import { useMediaQuery } from "@/lib/hooks/use-media-query";
 import type { MenuItem, StoreSettings } from "@/lib/menu";
@@ -23,7 +23,7 @@ type Slide = {
   action?: { label: string; onClick: (from: Element) => void };
   tone: string;
   ctaTone: string;
-  /** Pill eyebrow terang di slide gelap, gelap di slide krem. */
+  /** Warna titik pola latar & pill eyebrow (terang di slide gelap, gelap di slide krem). */
   dark: boolean;
 };
 
@@ -98,6 +98,17 @@ export function PromoCarousel({
       dark: true,
     },
     {
+      id: "pesan",
+      eyebrow: "Tanpa antre",
+      title: "Pesan langsung dari HP",
+      body: "Pilih menu, isi nama, dan kami panggil saat pesanan siap.",
+      Art: PhoneShotArt,
+      cta: { label: "Lihat menu", href: "#menu" },
+      tone: "bg-green-700 text-cream-50",
+      ctaTone: "bg-cream-50 text-green-900",
+      dark: true,
+    },
+    {
       id: "bayar",
       eyebrow: "Bayar mudah",
       title: "QRIS atau tunai",
@@ -167,10 +178,21 @@ export function PromoCarousel({
             aria-label={`${i + 1} dari ${slides.length}: ${s.title}`}
             className={`relative flex min-h-40 w-full shrink-0 snap-center snap-always flex-col gap-3 overflow-hidden rounded-2xl p-4 sm:min-h-44 sm:p-6 lg:min-h-48 lg:px-8 ${s.tone}`}
           >
+            {/* Pola titik + cahaya: hiasan agar banner tidak datar. */}
+            <div
+              aria-hidden
+              className={`pointer-events-none absolute inset-0 [background-size:16px_16px] ${
+                s.dark
+                  ? "bg-[radial-gradient(rgb(255_255_255/0.12)_1.5px,transparent_1.5px)]"
+                  : "bg-[radial-gradient(rgb(31_61_43/0.08)_1.5px,transparent_1.5px)]"
+              }`}
+            />
+            <div aria-hidden className="pointer-events-none absolute -top-16 -right-10 size-48 rounded-full bg-white/15 blur-2xl" />
             {s.media}
-            {/* Ilustrasi foto di sisi kanan, sejajar dengan foto menu unggulan. */}
+            {/* Ilustrasi besar di sisi kanan di atas lingkaran sorot, sejajar dengan foto menu unggulan. */}
             {s.Art && (
               <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 flex w-[44%] items-center justify-center sm:w-2/5">
+                <div className={`absolute aspect-square w-[88%] max-w-60 rounded-full ${s.dark ? "bg-white/10" : "bg-green-700/10"}`} />
                 <s.Art />
               </div>
             )}
@@ -196,10 +218,16 @@ export function PromoCarousel({
                 {...(s.cta.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                 className={`relative mt-auto inline-flex h-11 w-fit items-center gap-2 self-start rounded-full pr-4 pl-1.5 text-sm font-bold shadow-sm transition-transform active:scale-95 focus-visible:ring-2 focus-visible:ring-cream-50 focus-visible:ring-offset-2 focus-visible:ring-offset-green-900 focus-visible:outline-none ${s.ctaTone}`}
               >
-                {/* Hijau WhatsApp resmi hanya untuk logo pihak ketiga, bukan token brand (design-system §11). */}
-                <span className="inline-flex size-8 items-center justify-center rounded-full bg-[#25D366] text-white">
-                  <WhatsAppGlyph className="size-5" />
-                </span>
+                {s.cta.external ? (
+                  // Hijau WhatsApp resmi hanya untuk logo pihak ketiga, bukan token brand (design-system §11).
+                  <span className="inline-flex size-8 items-center justify-center rounded-full bg-[#25D366] text-white">
+                    <WhatsAppGlyph className="size-5" />
+                  </span>
+                ) : (
+                  <span className="inline-flex size-8 items-center justify-center rounded-full bg-green-700 text-cream-50">
+                    <ArrowRight className="size-4" aria-hidden />
+                  </span>
+                )}
                 {s.cta.label}
               </a>
             )}
