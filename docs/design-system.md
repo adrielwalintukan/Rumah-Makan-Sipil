@@ -33,6 +33,7 @@ Diambil dari banner. Tulis sebagai CSS variable / token Tailwind.
 | `brown-700` | `#7A4E24` | Teks aksen, harga |
 | `brown-500` (**accent**) | `#A86A32` | Ikon kategori, badge aksen, garis dekoratif |
 | `brown-100` | `#F1E3D3` | Latar kartu aksen (Paket Dos) |
+| `gold-300` / `gold-400` | `#F0C987` / `#E3B25C` | Aksen emas di atas latar gelap hero: label, tagline miring, tombol "Lihat menu" |
 | `cream-50` (**background**) | `#FBF8F2` | Latar halaman |
 | `cream-100` | `#F4EEE3` | Latar section, placeholder foto |
 | `cream-200` | `#E9E0CF` | Skeleton di atas `cream-100`, hover chip krem |
@@ -186,7 +187,7 @@ Bentuk *pill* (radius full), ikon kecil + teks `caption`, dengan warna sesuai §
 
 ### 6.8 Lain-lain
 
-- **Hero toko**: foto sampul menu sungguhan (Nasi Campur) setinggi 144/192/240 px, lalu kartu info `surface` yang menumpang ke atas foto: inisial toko, nama toko (`h1`, Fraunces), tagline, status Buka (titik berdenyut)/Tutup, dan dua fakta singkat (Makan di sini · Bungkus, QRIS atau tunai). Tanpa rating/jam buka/lokasi karangan.
+- **Hero toko** (sinematik): blok `green-900` dengan foto makanan buram + overlay gelap sebagai latar; tepi bawah bergelombang di HP (topeng SVG `.wave-bottom`) dan kartu `radius-3xl` di desktop. Kolom kiri: pill status Buka (titik berdenyut)/Tutup, label "RUMAH MAKAN" dengan garis emas (`gold-300/400`, §2), **SIPIL** raksasa (Fraunces 800, tracking -0,04 em, naik dari balik topeng saat load), tagline **Fraunces miring emas**, layanan bernomor "(01) Makan di sini · (02) Bungkus · (03) Pesan dari HP", dan tombol emas "Lihat menu" ke `#menu`. Kolom kanan: **panggung foto 3D** (`FoodStage`): tiga kartu foto makanan pada kedalaman berbeda (`translateZ`, perspektif 1100 px) yang mengambang, miring mengikuti kursor (mouse saja) dengan kilap cahaya, dan bergoyang pelan di HP; mati bila `prefers-reduced-motion`. Di HP urutannya judul, tagline, foto, lalu layanan/CTA. Rel teks vertikal dekoratif di desktop. Foto di `public/hero/` adalah **foto stok Unsplash** (suasana, bukan masakan toko); ganti dengan foto menu asli bila ada. Hero ini sengaja dipertahankan dari desain sebelumnya atas keputusan pemilik; ornamen template lain (marquee, efek kaca) tetap dibuang. Tanpa rating/jam buka/lokasi karangan.
 - **Judul bagian menu**: nama kategori Fraunces dengan jumlah menu di kanan.
 - **Cara pesan** (di bawah menu): blok `cream-100` `radius-3xl` dengan tiga langkah berikon dan nomor kecil.
 - **Bar ringkas toko**: saat hero tergulir keluar layar, bar `cream-50` 95% setinggi 56 px (border bawah) turun dari atas dan menempel: inisial + nama toko di kiri, status di kanan. Bar hanya hiasan (`aria-hidden`), judul asli tetap `h1` di hero.

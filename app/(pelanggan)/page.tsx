@@ -30,8 +30,7 @@ async function Menu() {
 function MenuSkeleton() {
   return (
     <div aria-busy="true" aria-label="Memuat menu" className="animate-pulse motion-reduce:animate-none">
-      <div className="-mx-4 h-36 bg-cream-200 sm:h-48 lg:mx-0 lg:mt-4 lg:h-60 lg:rounded-3xl" />
-      <div className="relative -mt-10 h-36 rounded-2xl bg-cream-100 sm:mx-4 sm:-mt-14 lg:mx-8 lg:max-w-2xl" />
+      <div className="-mx-4 h-80 rounded-b-[2rem] bg-green-900 lg:mx-0 lg:mt-4 lg:h-[22rem] lg:rounded-3xl" />
       <div className="mt-5 h-40 rounded-2xl bg-cream-100" />
       <div className="mt-8 flex gap-2">
         <div className="h-11 w-28 rounded-full bg-cream-100" />
