@@ -10,6 +10,7 @@ Dokumen terkait: [PRD](PRD.md) · [User Flows](user-flows.md) · [Roadmap](roadm
 |---|---|---|
 | Framework | **Next.js (App Router) + TypeScript** | Satu aplikasi untuk halaman pelanggan + dashboard + API, SSR cepat di HP |
 | UI | **Tailwind CSS + shadcn/ui** (Radix + Lucide) | Komponen siap pakai yang mudah diberi warna brand, aksesibel |
+| Animasi | **Motion** (`motion/react`) | Animasi umpan balik (indikator tab, keranjang, kartu pesanan, sheet yang bisa ditarik); menghormati `prefers-reduced-motion` lewat `MotionProvider` |
 | Database | **Supabase Postgres** | Gratis untuk skala satu warung, SQL penuh untuk laporan |
 | Auth | **Supabase Auth** (email + password, 1 akun) | Tidak perlu membuat sistem login sendiri |
 | Realtime | **Supabase Realtime** (Postgres Changes) | Pesanan baru langsung muncul di dashboard |
