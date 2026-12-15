@@ -407,7 +407,7 @@ export function OptionGroupEditor({
                     }
                     disabled={disabled}
                     className={cn(
-                      "h-11 text-base text-ink-900 bg-white placeholder:text-ink-400 border-line focus-visible:border-green-700",
+                      "h-11 text-base text-ink-900 bg-white placeholder:text-ink-600/70 border-line focus-visible:border-green-700",
                       groupNameError && "border-danger ring-2 ring-danger/20"
                     )}
                   />
@@ -592,7 +592,7 @@ export function OptionGroupEditor({
                                 }
                                 disabled={disabled}
                                 className={cn(
-                                  "h-11 text-base text-ink-900 bg-white placeholder:text-ink-400 border-line focus-visible:border-green-700",
+                                  "h-11 text-base text-ink-900 bg-white placeholder:text-ink-600/70 border-line focus-visible:border-green-700",
                                   optionNameError &&
                                     "border-danger ring-2 ring-danger/20"
                                 )}
@@ -651,7 +651,7 @@ export function OptionGroupEditor({
                                   }}
                                   disabled={disabled}
                                   className={cn(
-                                    "h-11 pl-12 pr-3 text-base font-semibold tabular-nums text-ink-900 bg-white placeholder:text-ink-400 border-line focus-visible:border-green-700",
+                                    "h-11 pl-12 pr-3 text-base font-semibold tabular-nums text-ink-900 bg-white placeholder:text-ink-600/70 border-line focus-visible:border-green-700",
                                     optionPriceError &&
                                       "border-danger ring-2 ring-danger/20"
                                   )}
