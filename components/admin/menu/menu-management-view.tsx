@@ -392,7 +392,7 @@ export function MenuManagementView({
             Tambah, ubah harga, foto, dan status ketersediaan menu.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5 sm:shrink-0 sm:flex-nowrap">
           <Button
             type="button"
             variant="secondary"
@@ -596,187 +596,157 @@ export function MenuManagementView({
                 key={item.id}
                 data-testid="admin-menu-card"
                 className={cn(
-                  "rounded-xl border bg-card p-4 shadow-xs transition-shadow hover:shadow-sm",
-                  item.is_available
-                    ? "border-line"
-                    : "border-line/70 bg-cream-50/40 opacity-90"
+                  "grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 rounded-2xl border border-line p-3 shadow-card sm:p-4 xl:grid-cols-[auto_minmax(0,1fr)_auto_auto] xl:gap-x-4",
+                  item.is_available ? "bg-card" : "bg-cream-50"
                 )}
               >
-                {/* Bagian Atas: Foto, Nama, Kategori, Harga, Deskripsi */}
-                <div className="flex items-start gap-3.5">
-                  <div className="size-16 sm:size-20 shrink-0 overflow-hidden rounded-lg border border-line/40">
-                    <MenuPhoto
-                      name={item.name}
-                      imageUrl={imageUrl}
-                      category={categoryName}
-                      sizes="(min-width: 640px) 80px, 64px"
-                      className="size-full"
-                    />
-                  </div>
-
-                  <div className="flex-1 min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="font-semibold text-base sm:text-lg text-ink-900 leading-snug break-words">
-                        {item.name}
-                      </h2>
-                      {categoryName && (
-                        <span className="inline-flex items-center rounded-sm bg-cream-100 px-2 py-0.5 text-xs font-medium text-ink-600">
-                          {categoryName}
-                        </span>
-                      )}
-                    </div>
-
-                    <p className="mt-1 text-sm sm:text-base font-bold text-brown-700 tabular-nums">
-                      {formatRupiah(item.price)}
-                    </p>
-
-                    {item.description && (
-                      <p className="mt-1 text-xs text-ink-600 line-clamp-2 leading-relaxed">
-                        {item.description}
-                      </p>
-                    )}
-                  </div>
+                {/* Foto (abu-abu saat habis) */}
+                <div
+                  className={cn(
+                    "size-16 shrink-0 overflow-hidden rounded-xl border border-line/60 sm:size-[4.5rem]",
+                    !item.is_available && "grayscale"
+                  )}
+                >
+                  <MenuPhoto
+                    name={item.name}
+                    imageUrl={imageUrl}
+                    category={categoryName}
+                    sizes="72px"
+                    className="size-full"
+                  />
                 </div>
 
-                {/* Bagian Bawah: Action Bar (Urutan, Quick Toggle, Ubah, Hapus) */}
-                <div className="mt-3.5 flex flex-col gap-2.5 border-t border-line/60 pt-3 sm:flex-row sm:items-center sm:justify-between">
-                  {/* Left: Reorder & Quick Toggle Habis */}
-                  <div className="flex flex-wrap items-center justify-between gap-2.5 sm:justify-start">
-                    {/* Urutan Naik / Turun */}
-                    <div className="flex items-center gap-0.5">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="size-11 min-h-[44px] min-w-[44px] text-ink-600 hover:bg-cream-100 hover:text-ink-900 disabled:opacity-30"
-                        onClick={() => handleMoveItem(item, "up")}
-                        disabled={isFirstInCategory || isReordering}
-                        aria-label={`Pindahkan menu ${item.name} ke atas`}
-                      >
-                        <ArrowUp className="size-4" />
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="size-11 min-h-[44px] min-w-[44px] text-ink-600 hover:bg-cream-100 hover:text-ink-900 disabled:opacity-30"
-                        onClick={() => handleMoveItem(item, "down")}
-                        disabled={isLastInCategory || isReordering}
-                        aria-label={`Pindahkan menu ${item.name} ke bawah`}
-                      >
-                        <ArrowDown className="size-4" />
-                      </Button>
-                    </div>
-
-                    {/* Quick Toggle Habis */}
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={item.is_available}
-                      disabled={isToggling}
-                      onClick={() => handleToggleAvailability(item)}
+                {/* Nama, kategori, harga, deskripsi */}
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <h2
                       className={cn(
-                        "flex items-center gap-2.5 rounded-lg border px-3 py-1.5 min-h-[44px] transition-colors cursor-pointer select-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-700 disabled:opacity-50 disabled:cursor-not-allowed",
-                        item.is_available
-                          ? "border-green-600/30 bg-green-50/70 hover:bg-green-100/70 text-green-900"
-                          : "border-line bg-cream-100/70 hover:bg-cream-200/70 text-ink-600"
-                      )}
-                      aria-label={`Status ketersediaan ${item.name}: ${
-                        item.is_available ? "Tersedia" : "Habis"
-                      }`}
-                    >
-                      <div className="flex flex-col">
-                        <div className="flex items-center gap-1.5">
-                          <span
-                            className={cn(
-                              "size-2 rounded-full shrink-0",
-                              item.is_available
-                                ? "bg-green-600"
-                                : "bg-ink-400"
-                            )}
-                            aria-hidden
-                          />
-                          <span className="text-xs font-bold leading-none">
-                            {item.is_available ? "Tersedia" : "Habis"}
-                          </span>
-                        </div>
-                        <span className="text-[10px] text-ink-600 leading-tight mt-0.5 hidden sm:inline">
-                          {item.is_available ? "Bisa dipesan" : "Stok kosong"}
-                        </span>
-                      </div>
-
-                      {/* Switch Knob */}
-                      <div
-                        aria-hidden="true"
-                        className={cn(
-                          "relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border border-transparent transition-colors duration-200 ease-in-out motion-reduce:transition-none ml-1",
-                          item.is_available ? "bg-green-700" : "bg-ink-400/40"
-                        )}
-                      >
-                        {isToggling ? (
-                          <Loader2 className="size-3 animate-spin mx-auto text-white" />
-                        ) : (
-                          <span
-                            className={cn(
-                              "inline-block size-4 transform rounded-full bg-white shadow-xs transition duration-200 ease-in-out motion-reduce:transition-none",
-                              item.is_available
-                                ? "translate-x-4"
-                                : "translate-x-0.5"
-                            )}
-                          />
-                        )}
-                      </div>
-                    </button>
-
-                    {/* Quick Toggle Menu Unggulan (banner pelanggan) */}
-                    <button
-                      type="button"
-                      aria-pressed={item.is_featured ?? false}
-                      disabled={isToggling}
-                      onClick={() => handleToggleFeatured(item)}
-                      aria-label={`Tampilkan ${item.name} di banner`}
-                      title={item.is_featured ? "Tampil di banner pelanggan" : "Tampilkan di banner pelanggan"}
-                      className={cn(
-                        "inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border px-3 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-700 disabled:cursor-not-allowed disabled:opacity-50",
-                        item.is_featured
-                          ? "border-brown-500/40 bg-brown-100 text-brown-700 hover:bg-brown-100/70"
-                          : "border-line bg-card text-ink-600 hover:bg-cream-100"
+                        "text-base leading-snug font-semibold break-words",
+                        item.is_available ? "text-ink-900" : "text-ink-600"
                       )}
                     >
-                      <Star className={cn("size-4", item.is_featured && "fill-current")} aria-hidden />
-                      Banner
-                    </button>
+                      {item.name}
+                    </h2>
+                    {categoryName && (
+                      <span className="rounded-md bg-cream-100 px-2 py-0.5 text-xs font-medium text-ink-600">
+                        {categoryName}
+                      </span>
+                    )}
                   </div>
+                  <p className="mt-0.5 text-sm font-bold text-brown-700 tabular-nums">
+                    {formatRupiah(item.price)}
+                  </p>
+                  {item.description && (
+                    <p className="mt-0.5 line-clamp-1 text-xs text-ink-600">{item.description}</p>
+                  )}
+                </div>
 
-                  {/* Right: Ubah & Hapus */}
-                  <div className="flex items-center justify-end gap-2 border-t border-line/40 pt-2.5 sm:border-0 sm:pt-0">
+                {/* Urutan naik / turun: bertumpuk di HP, berjajar di desktop lebar */}
+                <div className="col-start-3 row-start-1 flex flex-col xl:col-start-4 xl:flex-row">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="text-ink-600 hover:bg-cream-100 hover:text-ink-900 disabled:opacity-30"
+                    onClick={() => handleMoveItem(item, "up")}
+                    disabled={isFirstInCategory || isReordering}
+                    aria-label={`Pindahkan menu ${item.name} ke atas`}
+                  >
+                    <ArrowUp className="size-4" aria-hidden />
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="text-ink-600 hover:bg-cream-100 hover:text-ink-900 disabled:opacity-30"
+                    onClick={() => handleMoveItem(item, "down")}
+                    disabled={isLastInCategory || isReordering}
+                    aria-label={`Pindahkan menu ${item.name} ke bawah`}
+                  >
+                    <ArrowDown className="size-4" aria-hidden />
+                  </Button>
+                </div>
+
+                {/* Aksi: ketersediaan, banner, ubah, hapus */}
+                <div className="col-span-3 flex flex-wrap items-center gap-1.5 border-t border-line pt-3 sm:gap-2 xl:col-span-1 xl:col-start-3 xl:row-start-1 xl:border-0 xl:pt-0">
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={item.is_available}
+                    disabled={isToggling}
+                    onClick={() => handleToggleAvailability(item)}
+                    aria-label={`Status ketersediaan ${item.name}: ${item.is_available ? "Tersedia" : "Habis"}`}
+                    className={cn(
+                      "inline-flex h-11 items-center gap-2 rounded-full border pr-1.5 pl-3 text-sm font-semibold transition-colors select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-700 disabled:cursor-not-allowed disabled:opacity-50",
+                      item.is_available
+                        ? "border-success/25 bg-success-bg text-success hover:bg-green-100"
+                        : "border-line bg-muted-status-bg text-muted-status hover:bg-cream-200"
+                    )}
+                  >
+                    <span className="min-w-[4.25rem] text-left">{item.is_available ? "Tersedia" : "Habis"}</span>
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "relative inline-flex h-6 w-10 shrink-0 items-center rounded-full transition-colors duration-200 motion-reduce:transition-none",
+                        item.is_available ? "bg-green-700" : "bg-ink-600/35"
+                      )}
+                    >
+                      {isToggling ? (
+                        <Loader2 className="mx-auto size-3.5 animate-spin text-white" />
+                      ) : (
+                        <span
+                          className={cn(
+                            "inline-block size-5 rounded-full bg-white shadow-xs transition-transform duration-200 motion-reduce:transition-none",
+                            item.is_available ? "translate-x-[1.125rem]" : "translate-x-0.5"
+                          )}
+                        />
+                      )}
+                    </span>
+                  </button>
+
+                  {/* Menu unggulan (banner pelanggan) */}
+                  <button
+                    type="button"
+                    aria-pressed={item.is_featured ?? false}
+                    disabled={isToggling}
+                    onClick={() => handleToggleFeatured(item)}
+                    aria-label={`Tampilkan ${item.name} di banner`}
+                    title={item.is_featured ? "Tampil di banner pelanggan" : "Tampilkan di banner pelanggan"}
+                    className={cn(
+                      "inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-700 disabled:cursor-not-allowed disabled:opacity-50",
+                      item.is_featured
+                        ? "border-brown-500/40 bg-brown-100 text-brown-700 hover:bg-brown-100/70"
+                        : "border-line bg-card text-ink-600 hover:bg-cream-100 hover:text-ink-900"
+                    )}
+                  >
+                    <Star className={cn("size-4 shrink-0", item.is_featured && "fill-current")} aria-hidden />
+                    <span className="hidden sm:inline">Banner</span>
+                  </button>
+
+                  <div className="ml-auto flex items-center gap-1">
                     <Button
                       variant="outline"
-                      size="sm"
                       asChild
-                      className="min-h-[44px] px-3.5 text-sm text-ink-900 hover:text-green-800"
+                      className="h-11 min-w-11 rounded-full px-3 text-sm text-ink-900 hover:text-green-800 has-[>svg]:px-3 sm:px-4 sm:has-[>svg]:px-4"
                     >
-                      <Link
-                        href={`/admin/menu/${item.id}`}
-                        className="inline-flex items-center gap-1.5"
-                      >
+                      {/* Di HP hanya ikon; nama aksesibel tetap diawali teks tombol ("Ubah"). */}
+                      <Link href={`/admin/menu/${item.id}`} aria-label={`Ubah ${item.name}`}>
                         <Pencil className="size-4" aria-hidden />
-                        <span>Ubah</span>
+                        <span className="hidden sm:inline">Ubah</span>
                       </Link>
                     </Button>
                     <Button
                       type="button"
                       variant="ghost"
-                      size="sm"
                       onClick={() => {
                         setDeleteError(null);
                         setDeletingItem(item);
                       }}
-                      className="min-h-[44px] px-3 text-sm text-danger hover:bg-danger-bg/40 hover:text-danger focus-visible:ring-danger"
+                      className="h-11 min-w-11 rounded-full px-3 text-sm text-danger hover:bg-danger-bg hover:text-danger focus-visible:ring-danger"
                       aria-label={`Hapus menu ${item.name}`}
                     >
                       <Trash2 className="size-4" aria-hidden />
-                      <span>Hapus</span>
+                      <span className="hidden sm:inline">Hapus</span>
                     </Button>
                   </div>
                 </div>

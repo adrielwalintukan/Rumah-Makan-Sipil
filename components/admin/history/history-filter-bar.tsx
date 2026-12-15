@@ -177,7 +177,7 @@ export function HistoryFilterBar({ currentParams }: HistoryFilterBarProps) {
           <div className="flex-1">
             <label
               htmlFor="filter-date-from"
-              className="mb-1 block text-xs font-semibold uppercase tracking-wider text-ink-600"
+              className="mb-1 block text-sm font-medium text-ink-600"
             >
               Dari Tanggal
             </label>
@@ -196,7 +196,7 @@ export function HistoryFilterBar({ currentParams }: HistoryFilterBarProps) {
           <div className="flex-1">
             <label
               htmlFor="filter-date-to"
-              className="mb-1 block text-xs font-semibold uppercase tracking-wider text-ink-600"
+              className="mb-1 block text-sm font-medium text-ink-600"
             >
               Sampai Tanggal
             </label>

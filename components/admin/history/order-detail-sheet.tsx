@@ -153,7 +153,7 @@ export function OrderDetailSheet({
     switch (status) {
       case "baru":
         return (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-100 px-2.5 py-1 text-xs font-semibold text-blue-900 border border-blue-200">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-info-bg px-2.5 py-1 text-xs font-semibold text-info border border-info/25">
             <Sparkles className="size-3.5" aria-hidden />
             <span>Baru</span>
           </span>
@@ -167,14 +167,14 @@ export function OrderDetailSheet({
         );
       case "siap":
         return (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-purple-100 px-2.5 py-1 text-xs font-semibold text-purple-900 border border-purple-200">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-success-bg px-2.5 py-1 text-xs font-semibold text-success border border-success/25">
             <CheckCircle2 className="size-3.5" aria-hidden />
             <span>Siap Diambil</span>
           </span>
         );
       case "selesai":
         return (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-green-100 px-2.5 py-1 text-xs font-semibold text-green-900 border border-green-200">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-muted-status-bg px-2.5 py-1 text-xs font-semibold text-muted-status border border-line">
             <Check className="size-3.5" aria-hidden />
             <span>Selesai</span>
           </span>
@@ -193,7 +193,7 @@ export function OrderDetailSheet({
     switch (status) {
       case "lunas":
         return (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-green-100 px-2.5 py-1 text-xs font-semibold text-green-900 border border-green-200">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-success-bg px-2.5 py-1 text-xs font-semibold text-success border border-success/25">
             <BadgeCheck className="size-3.5" aria-hidden />
             <span>Lunas</span>
           </span>
@@ -217,7 +217,7 @@ export function OrderDetailSheet({
 
   const renderPaymentMethodBadge = (method: PaymentMethod) => {
     return (
-      <span className="rounded-md border border-line bg-card px-2.5 py-1 text-xs font-bold text-ink-600 uppercase">
+      <span className="rounded-md border border-line bg-card px-2.5 py-1 text-xs font-bold text-ink-600">
         {method === "qris" ? "QRIS" : "Tunai (Cash)"}
       </span>
     );
@@ -305,7 +305,7 @@ export function OrderDetailSheet({
 
         {/* 1. Informasi Pelanggan */}
         <div className="space-y-2 rounded-xl border border-line bg-cream-50/50 p-3.5">
-          <h4 className="text-xs font-bold uppercase tracking-wider text-ink-600">
+          <h4 className="text-sm font-semibold text-ink-900">
             Informasi Pelanggan
           </h4>
           <div className="flex flex-col gap-2">
@@ -347,7 +347,7 @@ export function OrderDetailSheet({
 
         {/* 2. Status Pesanan & Pembayaran */}
         <div className="space-y-2.5 rounded-xl border border-line bg-card p-3.5 shadow-xs">
-          <h4 className="text-xs font-bold uppercase tracking-wider text-ink-600">
+          <h4 className="text-sm font-semibold text-ink-900">
             Status & Pembayaran
           </h4>
           <div className="grid grid-cols-2 gap-2 text-xs">
@@ -382,7 +382,7 @@ export function OrderDetailSheet({
 
         {/* 3. Rincian Item Pesanan */}
         <div className="space-y-2.5">
-          <h4 className="text-xs font-bold uppercase tracking-wider text-ink-600">
+          <h4 className="text-sm font-semibold text-ink-900">
             Rincian Item ({activeOrder.order_items?.length ?? 0} jenis)
           </h4>
           <div className="divide-y divide-line/60 rounded-xl border border-line bg-card p-3 shadow-xs">
@@ -439,7 +439,7 @@ export function OrderDetailSheet({
 
         {/* 4. Rincian Total Pesanan */}
         <div className="rounded-xl border border-line bg-cream-50 p-4 flex items-center justify-between">
-          <span className="text-sm font-bold text-ink-600 uppercase tracking-wider">
+          <span className="text-sm font-semibold text-ink-600">
             Total Pesanan
           </span>
           <span className="font-display text-2xl font-bold text-green-900 tabular-nums">

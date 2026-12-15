@@ -88,7 +88,7 @@ export function HistoryOrderList({
     switch (status) {
       case "baru":
         return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-900 border border-blue-200">
+          <span className="inline-flex items-center gap-1 rounded-full bg-info-bg px-2 py-0.5 text-xs font-semibold text-info border border-info/25">
             <Sparkles className="size-3" aria-hidden />
             <span>Baru</span>
           </span>
@@ -102,14 +102,14 @@ export function HistoryOrderList({
         );
       case "siap":
         return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-purple-100 px-2 py-0.5 text-xs font-semibold text-purple-900 border border-purple-200">
+          <span className="inline-flex items-center gap-1 rounded-full bg-success-bg px-2 py-0.5 text-xs font-semibold text-success border border-success/25">
             <CheckCircle2 className="size-3" aria-hidden />
             <span>Siap</span>
           </span>
         );
       case "selesai":
         return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-900 border border-green-200">
+          <span className="inline-flex items-center gap-1 rounded-full bg-muted-status-bg px-2 py-0.5 text-xs font-semibold text-muted-status border border-line">
             <Check className="size-3" aria-hidden />
             <span>Selesai</span>
           </span>
@@ -128,7 +128,7 @@ export function HistoryOrderList({
     switch (status) {
       case "lunas":
         return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-900 border border-green-200">
+          <span className="inline-flex items-center gap-1 rounded-full bg-success-bg px-2 py-0.5 text-xs font-semibold text-success border border-success/25">
             <BadgeCheck className="size-3" aria-hidden />
             <span>Lunas</span>
           </span>
