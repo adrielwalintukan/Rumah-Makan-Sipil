@@ -8,10 +8,9 @@ const SERVICES = ["Makan di sini", "Bungkus", "Pesan dari HP"];
 
 /** Hero sinematik: foto makanan beroverlay gelap, judul raksasa bertopeng, tagline serif miring emas, panggung foto 3D (P10, design-system §6.8). */
 export function StoreHeader({ settings }: { settings: StoreSettings }) {
-  const name = settings.store_name || "Rumah Makan Sipil";
   return (
     <header className="mb-2 lg:mb-4">
-      <StickyStoreBar name={name} isOpen={settings.is_open} />
+      <StickyStoreBar isOpen={settings.is_open} />
       <div id={STORE_HERO_ID} className="wave-bottom relative -mx-4 overflow-hidden bg-green-900 text-cream-50 lg:mx-0 lg:mt-4 lg:rounded-3xl">
         {/* Latar foto + overlay gelap (gaya hero fotografis). shortcut: unoptimized, file sudah dikompres. */}
         <Image src="/hero/geprek.jpg" alt="" fill priority unoptimized sizes="100vw" className="scale-110 object-cover opacity-40 blur-[3px]" />
