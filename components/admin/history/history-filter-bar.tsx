@@ -177,7 +177,7 @@ export function HistoryFilterBar({ currentParams }: HistoryFilterBarProps) {
           <div className="flex-1">
             <label
               htmlFor="filter-date-from"
-              className="mb-1 block text-xs font-semibold uppercase tracking-wider text-ink-600"
+              className="mb-1 block text-sm font-medium text-ink-600"
             >
               Dari Tanggal
             </label>
@@ -196,7 +196,7 @@ export function HistoryFilterBar({ currentParams }: HistoryFilterBarProps) {
           <div className="flex-1">
             <label
               htmlFor="filter-date-to"
-              className="mb-1 block text-xs font-semibold uppercase tracking-wider text-ink-600"
+              className="mb-1 block text-sm font-medium text-ink-600"
             >
               Sampai Tanggal
             </label>
@@ -226,7 +226,7 @@ export function HistoryFilterBar({ currentParams }: HistoryFilterBarProps) {
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between border-t border-line pt-3">
         {/* Kolom Pencarian Cepat */}
         <form onSubmit={handleSearchSubmit} className="relative flex-1">
-          <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-ink-400">
+          <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-ink-600">
             <Search className="size-4.5" aria-hidden />
           </div>
           <input
@@ -234,13 +234,13 @@ export function HistoryFilterBar({ currentParams }: HistoryFilterBarProps) {
             value={searchVal}
             onChange={(e) => setSearchVal(e.target.value)}
             placeholder="Cari nama / #antrean..."
-            className="flex h-11 min-h-[44px] w-full rounded-md border border-line bg-card pl-10 pr-10 py-2 text-base sm:text-sm text-ink-900 placeholder:text-ink-400 shadow-xs focus-visible:border-green-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-700"
+            className="flex h-11 min-h-[44px] w-full rounded-md border border-line bg-card pl-10 pr-10 py-2 text-base sm:text-sm text-ink-900 placeholder:text-ink-600/70 shadow-xs focus-visible:border-green-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-700"
           />
           {searchVal && (
             <button
               type="button"
               onClick={handleClearSearch}
-              className="absolute inset-y-0 right-0 flex min-h-[44px] min-w-[44px] items-center justify-center text-ink-400 hover:text-ink-900 transition-colors"
+              className="absolute inset-y-0 right-0 flex min-h-[44px] min-w-[44px] items-center justify-center text-ink-600 hover:text-ink-900 transition-colors"
               aria-label="Hapus pencarian"
             >
               <X className="size-4" aria-hidden />

@@ -216,7 +216,7 @@ test("pesanan baru muncul secara live di dashboard tanpa reload halaman", async 
   });
 
   // Pesanan #002 harus muncul secara otomatis tanpa reload (maks ±10 detik)
-  const card002 = page.locator("div.rounded-xl").filter({ hasText: "#002" });
+  const card002 = page.getByTestId("admin-order-card").filter({ hasText: "#002" });
   await expect(card002).toBeVisible({ timeout: 10000 });
   await expect(card002.getByText("Siti Rahma")).toBeVisible();
   await expect(card002.getByText("Bungkus")).toBeVisible();
@@ -226,7 +226,7 @@ test("pesanan baru muncul secara live di dashboard tanpa reload halaman", async 
 test("pemilik dapat menolak pembayaran belum masuk dan menandai lunas", async ({ page }) => {
   await loginAsAdmin(page);
 
-  const card001 = page.locator("div.rounded-xl").filter({ hasText: "#001" });
+  const card001 = page.getByTestId("admin-order-card").filter({ hasText: "#001" });
   await expect(card001).toBeVisible();
 
   // Pesanan #001 awal berstatus menunggu_verifikasi, tombol 'Belum Masuk' tersedia
@@ -251,7 +251,7 @@ test("pemilik dapat menolak pembayaran belum masuk dan menandai lunas", async ({
 test("pemilik dapat memajukan alur masak dari Mulai Masak -> Siap Diambil -> Selesai", async ({ page }) => {
   await loginAsAdmin(page);
 
-  const card001 = page.locator("div.rounded-xl").filter({ hasText: "#001" });
+  const card001 = page.getByTestId("admin-order-card").filter({ hasText: "#001" });
   await expect(card001).toBeVisible();
 
   // 1. Mulai Masak (baru -> dimasak)
@@ -282,7 +282,7 @@ test("pemilik dapat membatalkan pesanan dengan konfirmasi dan alasan", async ({ 
   await loginAsAdmin(page);
 
   // Pastikan pesanan #003 terlihat di papan
-  const card003 = page.locator("div.rounded-xl").filter({ hasText: "#003" });
+  const card003 = page.getByTestId("admin-order-card").filter({ hasText: "#003" });
   await expect(card003).toBeVisible();
 
   // Klik tombol Batal

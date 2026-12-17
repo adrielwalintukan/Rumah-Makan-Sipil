@@ -10,9 +10,16 @@ import {
   Clock,
   Download,
   Maximize2,
-  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { formatRupiah } from "@/lib/format";
 
 export interface PaymentCardProps {
@@ -28,13 +35,14 @@ export interface PaymentCardProps {
   onPaymentStatusChange?: (newStatus: "belum_bayar" | "menunggu_verifikasi" | "lunas") => void;
 }
 
+const QRIS_DOWNLOAD_NAME = "qris-rumah-makan-sipil.png";
+
 export function PaymentCard({ order, qrisImageUrl, onPaymentStatusChange }: PaymentCardProps) {
   const [localClaimedStatus, setLocalClaimedStatus] = React.useState<
     "belum_bayar" | "menunggu_verifikasi" | "lunas" | null
   >(null);
   const [isClaiming, setIsClaiming] = React.useState(false);
   const [claimError, setClaimError] = React.useState<string | null>(null);
-  const [isZoomed, setIsZoomed] = React.useState(false);
 
   const paymentStatus =
     order.payment_status === "lunas"
@@ -42,6 +50,7 @@ export function PaymentCard({ order, qrisImageUrl, onPaymentStatusChange }: Paym
       : localClaimedStatus ?? order.payment_status;
 
   const dailyNum = String(order.daily_number).padStart(3, "0");
+  const total = formatRupiah(order.total);
 
   const handleClaimPaid = async () => {
     setIsClaiming(true);
@@ -71,46 +80,34 @@ export function PaymentCard({ order, qrisImageUrl, onPaymentStatusChange }: Paym
   };
 
   return (
-    <div className="flex flex-col gap-4 glass rounded-lg p-5">
-      {/* Header status bayar */}
-      <div className="flex items-center justify-between border-b border-line pb-3">
+    <section aria-labelledby="pembayaran-judul" className="surface flex flex-col gap-4 rounded-2xl p-5">
+      {/* Header: metode + status bayar */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="text-sm font-bold tracking-wide text-ink-900">PEMBAYARAN</span>
-          <span className="rounded-md border border-line bg-cream-50 px-2 py-0.5 text-xs font-bold text-ink-600 uppercase">
+          <h2 id="pembayaran-judul" className="text-base font-bold text-ink-900">
+            Pembayaran
+          </h2>
+          <span className="rounded-md bg-cream-100 px-2 py-0.5 text-xs font-bold text-ink-600">
             {order.payment_method === "qris" ? "QRIS" : "Cash"}
           </span>
         </div>
-        {paymentStatus === "belum_bayar" && (
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-danger/30 bg-danger-bg px-2.5 py-0.5 text-xs font-semibold text-danger">
-            <AlertCircle className="size-3.5" aria-hidden />
-            Belum Bayar
-          </span>
-        )}
-        {paymentStatus === "menunggu_verifikasi" && (
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-warning/30 bg-warning-bg px-2.5 py-0.5 text-xs font-semibold text-warning">
-            <Clock className="size-3.5" aria-hidden />
-            Menunggu Verifikasi
-          </span>
-        )}
-        {paymentStatus === "lunas" && (
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-success/30 bg-success-bg px-2.5 py-0.5 text-xs font-semibold text-success">
-            <CheckCircle2 className="size-3.5" aria-hidden />
-            Lunas
-          </span>
-        )}
+        <PaymentBadge status={paymentStatus} />
       </div>
 
       {paymentStatus === "lunas" ? (
         /* Sudah lunas: QR, panduan, dan instruksi bayar tidak relevan lagi, cukup konfirmasi. */
-        <div role="status" className="flex flex-col items-center gap-2 rounded-lg border border-success/30 bg-success-bg px-4 py-6 text-center">
-          <span className="flex size-14 items-center justify-center rounded-full bg-card text-success shadow-xs ring-4 ring-success/15">
+        <div
+          role="status"
+          className="flex flex-col items-center gap-1.5 rounded-xl border border-success/30 bg-success-bg px-4 py-6 text-center"
+        >
+          <span className="flex size-14 items-center justify-center rounded-full bg-card text-success shadow-card">
             <CheckCircle2 className="size-8" aria-hidden />
           </span>
-          <p className="mt-1 font-display text-xl font-bold text-green-900">Pembayaran Lunas</p>
+          <p className="mt-2 font-display text-xl font-bold text-green-900">Pembayaran Lunas</p>
           <p data-testid="payment-total-amount" className="font-display text-3xl font-bold text-green-900 tabular-nums">
-            {formatRupiah(order.total)}
+            {total}
           </p>
-          <p className="max-w-xs text-sm text-ink-600">
+          <p className="mt-1 max-w-xs text-sm text-ink-600">
             {order.payment_method === "qris"
               ? "Pembayaran QRIS kamu sudah diverifikasi kasir. Terima kasih!"
               : "Pembayaran tunai kamu sudah diterima kasir. Terima kasih!"}
@@ -118,210 +115,202 @@ export function PaymentCard({ order, qrisImageUrl, onPaymentStatusChange }: Paym
         </div>
       ) : (
         <>
-        {/* Kotak Total Besar */}
-        <div className="flex flex-col items-center justify-center rounded-lg border border-line/60 bg-cream-50 p-4 text-center">
-          <span className="text-xs font-bold tracking-wider text-ink-600 uppercase">Total yang Harus Dibayar</span>
-          <span data-testid="payment-total-amount" className="font-display text-3xl font-bold text-green-900 tabular-nums">
-            {formatRupiah(order.total)}
-          </span>
-          {order.payment_method === "qris" && paymentStatus === "belum_bayar" && (
-            <span className="mt-1 text-xs font-medium text-danger">
-              Masukkan nominal persis {formatRupiah(order.total)} saat transfer
-            </span>
-          )}
-        </div>
+          {/* Total yang harus dibayar */}
+          <div className="rounded-xl bg-cream-100 px-4 py-3.5">
+            <p className="text-sm font-medium text-ink-600">Total yang harus dibayar</p>
+            <p
+              data-testid="payment-total-amount"
+              className="font-display text-3xl font-bold text-green-900 tabular-nums"
+            >
+              {total}
+            </p>
+            {order.payment_method === "qris" && paymentStatus === "belum_bayar" && (
+              <p className="mt-1 text-xs font-medium text-brown-700">
+                Masukkan nominal persis {total} saat transfer
+              </p>
+            )}
+          </div>
 
-        {/* Konten Metode Bayar: QRIS */}
-        {order.payment_method === "qris" && (
-          <div className="flex flex-col gap-4">
-            {qrisImageUrl ? (
-              <div className="flex flex-col items-center gap-3">
+          {order.payment_method === "qris" && (
+            <div className="flex flex-col gap-4">
+              {qrisImageUrl ? (
+                <QrisImage src={qrisImageUrl} total={total} />
+              ) : (
                 <div
-                  onClick={() => setIsZoomed(true)}
-                  className="group relative flex size-60 cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-line bg-white p-2 shadow-xs transition hover:border-green-700"
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      setIsZoomed(true);
-                    }
-                  }}
-                  aria-label="Perbesar gambar QRIS"
+                  role="alert"
+                  className="flex items-start gap-3 rounded-xl border border-warning/40 bg-warning-bg p-4 text-sm"
                 >
-                  <img
-                    src={qrisImageUrl}
-                    alt="Kode QRIS DANA Bisnis Rumah Makan Sipil"
-                    className="size-full object-contain"
-                  />
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition group-hover:opacity-100">
-                    <span className="inline-flex items-center gap-1.5 rounded-md bg-white/90 px-3 py-1.5 text-xs font-semibold text-ink-900 shadow">
-                      <Maximize2 className="size-4" aria-hidden />
-                      Perbesar
-                    </span>
+                  <AlertTriangle className="size-5 shrink-0 text-warning" aria-hidden />
+                  <div>
+                    <p className="font-semibold text-warning">QRIS digital belum tersedia di layar</p>
+                    <p className="mt-0.5 text-sm text-ink-600">
+                      Silakan scan QRIS fisik di meja kasir atau bayar langsung secara tunai.
+                    </p>
                   </div>
                 </div>
+              )}
 
-                <div className="flex items-center gap-2">
+              {/* Panduan pembayaran QRIS: hanya relevan sebelum pelanggan menyatakan sudah bayar. */}
+              {paymentStatus === "belum_bayar" && (
+                <div>
+                  <p className="text-sm font-semibold text-ink-900">Cara membayar dengan QRIS</p>
+                  <ol className="mt-2 flex flex-col gap-2.5 text-sm text-ink-600">
+                    {[
+                      <>Buka aplikasi m-banking atau e-wallet apa saja (DANA, GoPay, OVO, ShopeePay, dan lainnya).</>,
+                      <>Scan kode QR di atas, atau simpan gambarnya lalu pilih dari galeri.</>,
+                      <>
+                        Ketik nominal persis <strong className="text-ink-900">{total}</strong>.
+                      </>,
+                      <>
+                        Setelah berhasil, ketuk <strong className="text-ink-900">Saya sudah bayar</strong>.
+                      </>,
+                    ].map((step, i) => (
+                      <li key={i} className="flex gap-3">
+                        <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-green-100 text-xs font-bold text-green-800">
+                          {i + 1}
+                        </span>
+                        <span className="pt-0.5">{step}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              )}
+
+              {claimError && (
+                <p role="alert" className="text-center text-sm font-medium text-danger">
+                  {claimError}
+                </p>
+              )}
+
+              {paymentStatus === "belum_bayar" && (
+                <div className="flex flex-col gap-2">
                   <Button
                     type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setIsZoomed(true)}
-                    className="gap-1.5 text-xs"
+                    variant="accent"
+                    size="lg"
+                    disabled={isClaiming}
+                    onClick={handleClaimPaid}
+                    className="w-full rounded-xl text-base font-bold"
                   >
-                    <Maximize2 className="size-3.5" aria-hidden />
-                    Perbesar
+                    {isClaiming ? "Mengonfirmasi..." : "Saya sudah bayar"}
                   </Button>
-                  <Button asChild variant="outline" size="sm" className="gap-1.5 text-xs">
-                    <a href={qrisImageUrl} download="qris-rumah-makan-sipil.png" target="_blank" rel="noreferrer">
-                      <Download className="size-3.5" aria-hidden />
-                      Simpan QR
-                    </a>
-                  </Button>
+                  <p className="text-center text-xs text-ink-600">
+                    Ketuk setelah transfer di aplikasimu berhasil.
+                  </p>
                 </div>
-              </div>
-            ) : (
-              <div
-                role="alert"
-                className="flex items-start gap-3 rounded-lg border border-warning/40 bg-warning-bg p-3.5 text-sm text-ink-900"
-              >
-                <AlertTriangle className="size-5 shrink-0 text-warning" aria-hidden />
-                <div>
-                  <p className="font-semibold text-warning">QRIS digital belum tersedia di layar</p>
-                  <p className="text-xs text-ink-600 mt-0.5">
-                    Silakan scan QRIS fisik yang ada di meja kasir atau bayar langsung secara tunai.
+              )}
+
+              {paymentStatus === "menunggu_verifikasi" && (
+                <div className="flex items-start gap-3 rounded-xl border border-warning/30 bg-warning-bg p-4">
+                  <Clock className="mt-0.5 size-5 shrink-0 text-warning" aria-hidden />
+                  <div>
+                    <p className="font-bold text-ink-900">Menunggu verifikasi kasir</p>
+                    <p className="mt-1 text-sm text-ink-600">
+                      Kasir sedang mencocokkan pembayaranmu di DANA Bisnis. Status akan berubah otomatis setelah
+                      dicek.
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {order.payment_method === "cash" && (
+            <div className="flex flex-col gap-3">
+              <div className="flex items-start gap-3 rounded-xl border border-line bg-cream-50 p-4">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brown-100 text-brown-700">
+                  <Banknote className="size-5" aria-hidden />
+                </span>
+                <div className="flex-1">
+                  <p className="font-bold text-ink-900">Bayar di kasir</p>
+                  <p className="mt-1 text-sm text-ink-600">
+                    Sebutkan nama <strong className="font-semibold text-ink-900">{order.customer_name}</strong> dan
+                    nomor antrean <strong className="font-bold text-green-900">#{dailyNum}</strong> saat membayar atau
+                    mengambil makanan.
                   </p>
                 </div>
               </div>
-            )}
 
-            {/* Panduan Pembayaran QRIS */}
-            <div className="rounded-md bg-cream-50/70 p-3 text-xs text-ink-600">
-              <p className="font-semibold text-ink-900 mb-1.5">Cara Membayar dengan QRIS:</p>
-              <ol className="list-inside list-decimal space-y-1">
-                <li>Buka aplikasi m-Banking atau e-Wallet apa saja (GoPay, OVO, ShopeePay, DANA, BCA, dll.).</li>
-                <li>Scan kode QR di atas (atau simpan gambar lalu pilih dari galeri).</li>
-                <li>
-                  Ketikkan nominal transfer persis <strong>{formatRupiah(order.total)}</strong>.
-                </li>
-                <li>Selesaikan pembayaran, lalu ketuk tombol <strong>&quot;Saya sudah bayar&quot;</strong> di bawah.</li>
-              </ol>
-            </div>
-
-            {claimError && (
-              <p role="alert" className="text-center text-xs font-medium text-danger">
-                {claimError}
-              </p>
-            )}
-
-            {/* Tombol aksi atau status */}
-            {paymentStatus === "belum_bayar" && (
-              <div className="flex flex-col gap-2">
-                <Button
-                  type="button"
-                  variant="accent"
-                  size="lg"
-                  disabled={isClaiming}
-                  onClick={handleClaimPaid}
-                  className="w-full text-base font-bold"
-                >
-                  {isClaiming ? "Mengonfirmasi..." : "Saya sudah bayar"}
-                </Button>
-                <p className="text-center text-[11px] text-ink-400">
-                  Tekan tombol ini setelah kamu menyelesaikan transfer di aplikasi e-wallet / m-banking.
+              {paymentStatus === "belum_bayar" && (
+                <p className="text-center text-xs text-ink-600">
+                  Kasir akan menandai pesanan lunas saat uang tunai diterima.
                 </p>
-              </div>
-            )}
-
-            {paymentStatus === "menunggu_verifikasi" && (
-              <div className="flex items-start gap-3 rounded-lg border border-warning/40 bg-warning-bg p-4 text-sm text-ink-900">
-                <Clock className="size-5 shrink-0 text-warning" aria-hidden />
-                <div>
-                  <p className="font-bold text-ink-900">Menunggu Verifikasi Kasir</p>
-                  <p className="text-xs text-ink-600 mt-1">
-                    Kamu telah mengonfirmasi pembayaran. Pemilik warung akan memeriksa notifikasi masuk di DANA Bisnis.
-                    Pesananmu akan segera dimasak setelah diverifikasi.
-                  </p>
-                </div>
-              </div>
-            )}
-
-          </div>
-        )}
-
-        {/* Konten Metode Bayar: Cash */}
-        {order.payment_method === "cash" && (
-          <div className="flex flex-col gap-3">
-            <div className="flex items-start gap-3 rounded-lg border border-line bg-cream-50 p-4 text-sm text-ink-900">
-              <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-brown-700 text-white">
-                <Banknote className="size-5" aria-hidden />
-              </div>
-              <div className="flex-1">
-                <p className="font-bold text-ink-900">Bayar di Kasir</p>
-                <p className="text-xs text-ink-600 mt-1">
-                  Silakan lakukan pembayaran tunai ke kasir. Sebutkan nama{" "}
-                  <strong className="text-ink-900 font-semibold">{order.customer_name}</strong> dan nomor antrean{" "}
-                  <strong className="text-green-900 font-bold">#{dailyNum}</strong> saat membayar atau mengambil
-                  makanan.
-                </p>
-              </div>
+              )}
             </div>
-
-            {paymentStatus === "belum_bayar" && (
-              <p className="text-center text-xs text-ink-400">
-                Kasir akan menandai pesanan lunas saat uang tunai diterima.
-              </p>
-            )}
-          </div>
-        )}
-
+          )}
         </>
       )}
+    </section>
+  );
+}
 
-      {/* Modal Zoom Gambar QRIS */}
-      {isZoomed && qrisImageUrl && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Gambar QRIS ukuran penuh"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs"
-          onClick={() => setIsZoomed(false)}
-        >
-          <div
-            className="relative flex max-w-sm flex-col items-center gap-4 rounded-xl border border-line bg-white p-6 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
+function PaymentBadge({ status }: { status: "belum_bayar" | "menunggu_verifikasi" | "lunas" }) {
+  if (status === "lunas") {
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-success-bg px-2.5 py-1 text-xs font-semibold text-success">
+        <CheckCircle2 className="size-3.5" aria-hidden />
+        Lunas
+      </span>
+    );
+  }
+  if (status === "menunggu_verifikasi") {
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-warning-bg px-2.5 py-1 text-xs font-semibold text-warning">
+        <Clock className="size-3.5" aria-hidden />
+        Menunggu Verifikasi
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-danger-bg px-2.5 py-1 text-xs font-semibold text-danger">
+      <AlertCircle className="size-3.5" aria-hidden />
+      Belum Bayar
+    </span>
+  );
+}
+
+/** Gambar QRIS yang bisa diperbesar (Dialog: Esc, fokus terkunci, tombol tutup) dan disimpan. */
+function QrisImage({ src, total }: { src: string; total: string }) {
+  return (
+    <Dialog>
+      <div className="flex flex-col items-center gap-3">
+        <DialogTrigger asChild>
+          <button
+            type="button"
+            aria-label="Perbesar gambar QRIS"
+            className="group relative flex size-60 items-center justify-center overflow-hidden rounded-xl border border-line bg-white p-3 transition hover:border-green-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-700 focus-visible:ring-offset-2 sm:size-64"
           >
-            <button
-              type="button"
-              onClick={() => setIsZoomed(false)}
-              className="absolute top-3 right-3 inline-flex size-9 items-center justify-center rounded-full hover:bg-cream-100 text-ink-900"
-              aria-label="Tutup gambar"
-            >
-              <X className="size-5" />
-            </button>
+            <img src={src} alt="Kode QRIS DANA Bisnis Rumah Makan Sipil" className="size-full object-contain" />
+            <span className="absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-full bg-ink-900/80 px-2.5 py-1 text-xs font-semibold text-white transition group-hover:bg-ink-900">
+              <Maximize2 className="size-3.5" aria-hidden />
+              Perbesar
+            </span>
+          </button>
+        </DialogTrigger>
 
-            <div className="text-center">
-              <p className="font-display text-lg font-bold text-green-900">QRIS Rumah Makan Sipil</p>
-              <p className="text-xs text-ink-600">Nominal persis: {formatRupiah(order.total)}</p>
-            </div>
+        <Button asChild variant="outline" className="h-11 gap-2 rounded-full px-5 text-sm">
+          <a href={src} download={QRIS_DOWNLOAD_NAME} target="_blank" rel="noreferrer">
+            <Download className="size-4" aria-hidden />
+            Simpan QR
+          </a>
+        </Button>
+      </div>
 
-            <div className="size-72 overflow-hidden rounded-lg border border-line p-2">
-              <img
-                src={qrisImageUrl}
-                alt="Kode QRIS DANA Bisnis ukuran besar"
-                className="size-full object-contain"
-              />
-            </div>
-
-            <Button asChild variant="outline" className="w-full gap-2">
-              <a href={qrisImageUrl} download="qris-rumah-makan-sipil.png" target="_blank" rel="noreferrer">
-                <Download className="size-4" aria-hidden />
-                Unduh Gambar QRIS
-              </a>
-            </Button>
-          </div>
+      <DialogContent className="gap-5 sm:max-w-sm">
+        <DialogHeader>
+          <DialogTitle className="font-display text-xl text-green-900">QRIS Rumah Makan Sipil</DialogTitle>
+          <DialogDescription>Nominal persis: {total}</DialogDescription>
+        </DialogHeader>
+        <div className="mx-auto aspect-square w-full max-w-72 overflow-hidden rounded-xl border border-line bg-white p-3">
+          <img src={src} alt="Kode QRIS DANA Bisnis ukuran besar" className="size-full object-contain" />
         </div>
-      )}
-    </div>
+        <Button asChild variant="outline" className="w-full gap-2">
+          <a href={src} download={QRIS_DOWNLOAD_NAME} target="_blank" rel="noreferrer">
+            <Download className="size-4" aria-hidden />
+            Unduh gambar QRIS
+          </a>
+        </Button>
+      </DialogContent>
+    </Dialog>
   );
 }

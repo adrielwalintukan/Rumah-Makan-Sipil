@@ -22,7 +22,7 @@ export function HistorySummaryCards({
       {/* Kartu 1: Total Pesanan */}
       <div className="flex flex-col justify-between rounded-xl border border-line bg-card p-4 shadow-xs">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wider text-ink-600">
+          <span className="text-sm font-medium text-ink-600">
             Total Pesanan
           </span>
           <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-green-100 text-green-700">
@@ -44,7 +44,7 @@ export function HistorySummaryCards({
       {/* Kartu 2: Total Omzet Lunas */}
       <div className="flex flex-col justify-between rounded-xl border border-line bg-card p-4 shadow-xs">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wider text-ink-600">
+          <span className="text-sm font-medium text-ink-600">
             Omzet Lunas
           </span>
           <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-green-100 text-green-700">

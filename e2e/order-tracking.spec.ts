@@ -38,7 +38,7 @@ test("halaman lacak memperbarui status masak secara otomatis tanpa reload (polli
   await card.getByRole("button", { name: "Tambah Nasi Telur" }).click();
 
   await page.goto("/checkout");
-  await page.getByLabel(/NAMA PEMESAN/).fill("Rudi Lacak");
+  await page.getByLabel(/Nama pemesan/i).fill("Rudi Lacak");
   await page.getByRole("radio", { name: /Cash/ }).click();
 
   const submitBtn = page.getByRole("button", { name: /Pesan Sekarang/ });
@@ -88,7 +88,7 @@ test("halaman lacak menampilkan status pesanan dibatalkan beserta alasannya", as
   await card.getByRole("button", { name: "Tambah Nasi Telur" }).click();
 
   await page.goto("/checkout");
-  await page.getByLabel(/NAMA PEMESAN/).fill("Doni Batal");
+  await page.getByLabel(/Nama pemesan/i).fill("Doni Batal");
   await page.getByRole("radio", { name: /Cash/ }).click();
 
   const submitBtn = page.getByRole("button", { name: /Pesan Sekarang/ });
@@ -120,7 +120,7 @@ test("banner pesanan aktif tampil di halaman menu dan mengarah ke link lacak", a
   await card.getByRole("button", { name: "Tambah Nasi Telur" }).click();
 
   await page.goto("/checkout");
-  await page.getByLabel(/NAMA PEMESAN/).fill("Maya Banner");
+  await page.getByLabel(/Nama pemesan/i).fill("Maya Banner");
   await page.getByRole("radio", { name: /Cash/ }).click();
 
   const submitBtn = page.getByRole("button", { name: /Pesan Sekarang/ });

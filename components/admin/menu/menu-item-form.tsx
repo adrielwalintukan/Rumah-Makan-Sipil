@@ -611,7 +611,7 @@ export function MenuItemForm({
             }
             className={cn(
               "flex min-h-[96px] w-full rounded-md border border-line bg-card px-3.5 py-2.5 text-base text-ink-900 shadow-xs transition-[color,box-shadow]",
-              "placeholder:text-ink-400 focus-visible:border-green-700 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-green-100",
+              "placeholder:text-ink-600/70 focus-visible:border-green-700 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-green-100",
               "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
               errors.description && "border-danger ring-3 ring-danger/10"
             )}

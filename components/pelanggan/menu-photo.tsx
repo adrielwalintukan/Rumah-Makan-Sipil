@@ -23,8 +23,9 @@ export function MenuPhoto({
   return (
     <div className={cn("@container relative aspect-[4/3] shrink-0 overflow-hidden rounded-sm bg-cream-100", className)}>
       {imageUrl ? (
-        // shortcut: unoptimized karena foto sudah dikompres di browser saat upload (M4); aktifkan optimasi Vercel bila ukuran jadi masalah
-        <Image src={imageUrl} alt={stock ? "" : name} fill sizes={sizes} unoptimized className="object-cover" />
+        // Foto lokal (public/) dioptimasi Next. shortcut: foto unggahan pemilik tetap unoptimized karena sudah
+        // dikompres di browser saat upload (M4); tambahkan images.remotePatterns Supabase bila ukuran jadi masalah.
+        <Image src={imageUrl} alt={stock ? "" : name} fill sizes={sizes} unoptimized={!imageUrl.startsWith("/")} className="object-cover" />
       ) : (
         <div aria-hidden className="flex size-full items-center justify-center">
           <Icon className="absolute size-1/2 text-brown-500/25" strokeWidth={1.5} />

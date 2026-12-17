@@ -24,7 +24,7 @@ Web pemesanan makanan mobile-first untuk Rumah Makan Sipil. Pelanggan scan QR at
 
 ## Tech stack
 
-Next.js (App Router) · TypeScript · Tailwind CSS · shadcn/ui · Supabase (Postgres, Auth, Realtime, Storage) · Vercel
+Next.js (App Router) · TypeScript · Tailwind CSS · shadcn/ui · Motion · Supabase (Postgres, Auth, Realtime, Storage) · Vercel
 
 ## Dokumentasi
 

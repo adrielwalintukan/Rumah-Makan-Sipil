@@ -17,20 +17,26 @@ describe("PaymentCard", () => {
   it("belum bayar QRIS: tampilkan QR dan cara membayar", () => {
     const html = render({});
     expect(html).toContain("qris.png");
-    expect(html).toContain("Cara Membayar dengan QRIS");
+    expect(html).toContain("Cara membayar dengan QRIS");
   });
 
   it("lunas QRIS: QR dan cara membayar disembunyikan, hanya konfirmasi lunas", () => {
     const html = render({ payment_status: "lunas" });
     expect(html).not.toContain("qris.png");
-    expect(html).not.toContain("Cara Membayar");
+    expect(html).not.toContain("Cara membayar");
     expect(html).toContain("Pembayaran Lunas");
     expect(html).toContain("Rp10.000");
   });
 
+  it("belum bayar tunai: tampilkan instruksi bayar di kasir tanpa QR", () => {
+    const html = render({ payment_method: "cash" });
+    expect(html).toContain("Bayar di kasir");
+    expect(html).not.toContain("qris.png");
+  });
+
   it("lunas tunai: instruksi bayar di kasir disembunyikan", () => {
     const html = render({ payment_method: "cash", payment_status: "lunas" });
-    expect(html).not.toContain("Bayar di Kasir");
+    expect(html).not.toContain("Bayar di kasir");
     expect(html).toContain("tunai kamu sudah diterima");
   });
 });

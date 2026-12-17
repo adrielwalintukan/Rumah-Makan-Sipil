@@ -19,5 +19,5 @@ const BY_KEYWORD: [RegExp, string][] = [
 export function stockPhoto(name: string, category: string): string {
   const hit = BY_KEYWORD.find(([re]) => re.test(name));
   if (hit) return `/menu/${hit[1]}.jpg`;
-  return category.toLowerCase().includes("minum") ? "/menu/teh.jpg" : "/hero/nasi-bali.jpg";
+  return category.toLowerCase().includes("minum") ? "/menu/teh.jpg" : "/menu/nasi-campur.jpg";
 }

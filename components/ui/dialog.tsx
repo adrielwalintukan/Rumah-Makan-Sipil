@@ -66,7 +66,7 @@ function DialogContent({
       >
         {children}
         {showCloseButton && (
-          <DialogPrimitive.Close className="absolute right-4 top-4 inline-flex size-9 items-center justify-center rounded-full text-ink-600 transition hover:bg-cream-100 hover:text-ink-900 focus:outline-none focus:ring-2 focus:ring-green-700 disabled:pointer-events-none">
+          <DialogPrimitive.Close className="absolute top-3 right-3 inline-flex size-11 items-center justify-center rounded-full text-ink-600 transition hover:bg-cream-100 hover:text-ink-900 focus:outline-none focus:ring-2 focus:ring-green-700 disabled:pointer-events-none">
             <XIcon className="size-4" />
             <span className="sr-only">Tutup</span>
           </DialogPrimitive.Close>
@@ -83,7 +83,8 @@ function DialogHeader({
   return (
     <div
       data-slot="dialog-header"
-      className={cn("flex flex-col gap-1.5 text-left", className)}
+      // pr-10: memberi ruang untuk tombol tutup 44 px di pojok kanan atas.
+      className={cn("flex flex-col gap-1.5 pr-10 text-left", className)}
       {...props}
     />
   );

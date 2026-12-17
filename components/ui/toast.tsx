@@ -87,7 +87,7 @@ export function ToastItem({ toast: item, onDismiss }: ToastItemProps) {
         type="button"
         onClick={() => onDismiss(id)}
         aria-label="Tutup notifikasi"
-        className="flex size-8 shrink-0 items-center justify-center rounded-md text-ink-400 hover:text-ink-900 hover:bg-cream-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-700"
+        className="flex size-11 -m-1.5 shrink-0 items-center justify-center rounded-md text-ink-600 hover:text-ink-900 hover:bg-cream-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-700"
       >
         <X className="size-4" aria-hidden="true" />
       </button>

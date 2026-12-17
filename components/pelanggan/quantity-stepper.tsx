@@ -16,9 +16,9 @@ export function QuantityStepper({
   min?: number;
 }) {
   const btn =
-    "inline-flex size-10 items-center justify-center rounded-full border border-primary/70 bg-white/60 text-primary backdrop-blur transition-[transform,background-color] hover:bg-accent active:scale-90 disabled:opacity-40";
+    "inline-flex size-11 items-center justify-center rounded-full border border-green-700/40 bg-card text-green-700 transition-[transform,background-color] hover:bg-green-50 focus-visible:ring-2 focus-visible:ring-green-700 focus-visible:outline-none active:scale-90 disabled:opacity-40";
   return (
-    <div className="flex items-center gap-1" role="group" aria-label={`Jumlah ${label}`}>
+    <div className="flex items-center gap-0.5" role="group" aria-label={`Jumlah ${label}`}>
       <button
         type="button"
         className={btn}
@@ -28,7 +28,7 @@ export function QuantityStepper({
       >
         <Minus className="size-4" />
       </button>
-      <span key={value} className="bump w-8 text-center font-semibold tabular-nums" aria-live="polite">
+      <span key={value} className="bump w-7 text-center font-bold text-ink-900 tabular-nums" aria-live="polite">
         {value}
       </span>
       <button

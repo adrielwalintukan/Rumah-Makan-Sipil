@@ -334,7 +334,7 @@ export function OptionGroupEditor({
                 {/* Header Kartu Grup */}
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center rounded-md bg-green-100 px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-green-900">
+                    <span className="inline-flex items-center rounded-md bg-green-100 px-2 py-0.5 text-xs font-bold text-green-900">
                       Grup #{groupIndex + 1}
                     </span>
                     <span className="text-xs text-ink-600">
@@ -407,7 +407,7 @@ export function OptionGroupEditor({
                     }
                     disabled={disabled}
                     className={cn(
-                      "h-11 text-base text-ink-900 bg-white placeholder:text-ink-400 border-line focus-visible:border-green-700",
+                      "h-11 text-base text-ink-900 bg-white placeholder:text-ink-600/70 border-line focus-visible:border-green-700",
                       groupNameError && "border-danger ring-2 ring-danger/20"
                     )}
                   />
@@ -500,7 +500,7 @@ export function OptionGroupEditor({
                 {/* Daftar Opsi di dalam Grup */}
                 <div className="flex flex-col gap-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase tracking-wider text-ink-600">
+                    <span className="text-sm font-semibold text-ink-900">
                       Daftar Opsi
                     </span>
                     <span className="text-xs text-ink-600 font-medium">
@@ -592,7 +592,7 @@ export function OptionGroupEditor({
                                 }
                                 disabled={disabled}
                                 className={cn(
-                                  "h-11 text-base text-ink-900 bg-white placeholder:text-ink-400 border-line focus-visible:border-green-700",
+                                  "h-11 text-base text-ink-900 bg-white placeholder:text-ink-600/70 border-line focus-visible:border-green-700",
                                   optionNameError &&
                                     "border-danger ring-2 ring-danger/20"
                                 )}
@@ -651,7 +651,7 @@ export function OptionGroupEditor({
                                   }}
                                   disabled={disabled}
                                   className={cn(
-                                    "h-11 pl-12 pr-3 text-base font-semibold tabular-nums text-ink-900 bg-white placeholder:text-ink-400 border-line focus-visible:border-green-700",
+                                    "h-11 pl-12 pr-3 text-base font-semibold tabular-nums text-ink-900 bg-white placeholder:text-ink-600/70 border-line focus-visible:border-green-700",
                                     optionPriceError &&
                                       "border-danger ring-2 ring-danger/20"
                                   )}
