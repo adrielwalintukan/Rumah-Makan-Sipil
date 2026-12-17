@@ -28,7 +28,7 @@
 
 ---
 
-### Tugas 1: Audit runtime di Supabase lokal
+### Task 1: Audit runtime di Supabase lokal
 
 **Files:**
 - Modify: `docs/superpowers/specs/2026-12-18-poles-dashboard-pemilik-design.md` (tambah bagian `## Temuan audit`)
@@ -42,7 +42,7 @@
 - [ ] **Langkah 4:** catat temuan ke tabel di spec. Temuan yang sudah tercakup Tugas 2–3 cukup diberi rujukan.
 - [ ] **Langkah 5:** commit `docs: catat temuan audit dashboard pemilik`.
 
-### Tugas 2: Suara pesanan diingat dan langganan realtime stabil
+### Task 2: Suara pesanan diingat dan langganan realtime stabil
 
 **Files:**
 - Modify: `lib/sound.ts`
@@ -71,7 +71,7 @@
 - [ ] **Langkah 6:** `npx vitest run lib/sound.test.ts` dan `npx playwright test e2e/admin-orders.spec.ts`. Hasil yang diharapkan: PASS.
 - [ ] **Langkah 7:** commit `fix(pemilik): ingat suara pesanan setelah muat ulang dan jangan putus realtime saat suara diubah`.
 
-### Tugas 3: Kartu pesanan lebih mudah dibaca dan diketuk
+### Task 3: Kartu pesanan lebih mudah dibaca dan diketuk
 
 **Files:**
 - Modify: `components/admin/order-card.tsx:196-199` (catatan item), `:221-228` (tombol tutup error)
@@ -85,7 +85,7 @@
 - [ ] **Langkah 3:** `npm run lint && npm run typecheck`. Hasil yang diharapkan: lulus.
 - [ ] **Langkah 4:** commit `fix(pemilik): catatan pesanan lebih terbaca dan tombol tutup error 44 px`.
 
-### Tugas 4: Perbaikan dari temuan audit
+### Task 4: Perbaikan dari temuan audit
 
 **Files:** sesuai temuan Tugas 1 berlabel "diperbaiki".
 
@@ -98,7 +98,7 @@
   - tampilan "Semua" di HP tidak menampilkan status masak pada kartu.
 - [ ] **Langkah 3:** `npm run lint && npm run typecheck && npm test && npm run build`. Hasil yang diharapkan: semua lulus.
 
-### Tugas 5: Sinkron dokumen, PR, dan CI
+### Task 5: Sinkron dokumen, PR, dan CI
 
 **Files:**
 - Modify: `docs/user-flows.md` §2 (langkah "Ketuk 'Aktifkan suara' sekali" jadi: diingat; setelah muat ulang cukup satu ketukan di layar)
