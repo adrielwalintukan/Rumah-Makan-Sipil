@@ -158,6 +158,30 @@ test("kontrol suara notifikasi dapat diaktifkan oleh pemilik", async ({ page }) 
   await expect(page.getByRole("button", { name: /Suara Aktif/i })).toBeVisible();
 });
 
+test("suara diingat setelah muat ulang", async ({ page }) => {
+  await loginAsAdmin(page);
+
+  const banner = page.getByRole("status").filter({ hasText: "Suara pesanan mati" });
+  const soundBtn = page.getByRole("button", { name: /Suara Aktif|Aktifkan Suara/i });
+  await expect(banner).toBeVisible();
+
+  await banner.getByRole("button", { name: "Nyalakan suara" }).click();
+  await expect(banner).toBeHidden();
+  await expect(soundBtn).toHaveAttribute("aria-pressed", "true");
+
+  // Setelah muat ulang, sentuhan pertama menyalakan suara kembali
+  await page.reload();
+  await page.locator("body").click();
+  await expect(soundBtn).toHaveAttribute("aria-pressed", "true");
+
+  // Dimatikan dengan sengaja: banner tidak muncul lagi setelah muat ulang
+  await soundBtn.click();
+  await expect(soundBtn).toHaveAttribute("aria-pressed", "false");
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1, name: "Pesanan Live" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Suara pesanan mati" })).toHaveCount(0);
+});
+
 test("filter tab status di mobile menyaring kartu sesuai status pesanan", async ({ page }) => {
   await loginAsAdmin(page);
 

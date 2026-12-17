@@ -4,6 +4,23 @@
  * dengan fallback ke elemen HTML5 Audio (/sounds/pesanan-baru.mp3).
  */
 
+const SOUND_KEY = "rms_admin_sound";
+
+/** Preferensi suara pemilik; aman tanpa localStorage (SSR, mode privat). */
+export function readSoundPreference(): boolean {
+  try {
+    return globalThis.localStorage?.getItem(SOUND_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
+export function writeSoundPreference(on: boolean): void {
+  try {
+    globalThis.localStorage?.setItem(SOUND_KEY, String(on));
+  } catch {}
+}
+
 class SoundNotifier {
   private audioCtx: AudioContext | null = null;
 

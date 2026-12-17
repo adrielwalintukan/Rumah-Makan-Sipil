@@ -7,7 +7,7 @@ import type { AdminOrder, OrderStatus } from "@/lib/admin-orders";
 import { getOrderItems } from "@/lib/admin-orders";
 import { useWakeLock } from "@/lib/hooks/use-wake-lock";
 import { useMediaQuery } from "@/lib/hooks/use-media-query";
-import { soundNotifier } from "@/lib/sound";
+import { readSoundPreference, soundNotifier, writeSoundPreference } from "@/lib/sound";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { OrderCard } from "./order-card";
@@ -84,24 +84,47 @@ export function LiveOrdersBoard({ initialOrders, initialIsOpen = false }: LiveOr
     }
   }, [isWakeLockSupported, requestWakeLock]);
 
+  // Status suara juga di ref agar handler realtime tidak perlu dipasang ulang saat suara diubah.
+  const soundEnabledRef = React.useRef(false);
+  // null = belum dibaca (hindari banner berkedip sebelum mount); true = pemilik sengaja mematikan.
+  const [soundMutedByChoice, setSoundMutedByChoice] = React.useState<boolean | null>(null);
+
+  const setSound = React.useCallback((on: boolean) => {
+    soundEnabledRef.current = on;
+    setIsSoundEnabled(on);
+    setSoundMutedByChoice(!on);
+    writeSoundPreference(on);
+  }, []);
+
   // Fungsi toggle audio dengan penanganan browser autoplay
   const handleToggleSound = async () => {
     if (!isSoundEnabled) {
       const ok = await soundNotifier.unlock();
       if (ok) {
         soundNotifier.playOrderNotification();
-        setIsSoundEnabled(true);
-        try {
-          localStorage.setItem("rms_admin_sound", "true");
-        } catch {}
+        setSound(true);
       }
     } else {
-      setIsSoundEnabled(false);
-      try {
-        localStorage.setItem("rms_admin_sound", "false");
-      } catch {}
+      setSound(false);
     }
   };
+
+  // Setelah muat ulang, browser mewajibkan gestur untuk audio: sentuhan pertama menyalakan suara kembali.
+  React.useEffect(() => {
+    try {
+      // localStorage hanya ada di klien; membacanya saat render akan membuat hidrasi tidak cocok.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setSoundMutedByChoice(localStorage.getItem("rms_admin_sound") === "false");
+    } catch {
+      setSoundMutedByChoice(false);
+    }
+    if (!readSoundPreference()) return;
+    const onFirstTouch = async () => {
+      if (await soundNotifier.unlock()) setSound(true);
+    };
+    document.addEventListener("pointerdown", onFirstTouch, { once: true });
+    return () => document.removeEventListener("pointerdown", onFirstTouch);
+  }, [setSound]);
 
   // Muat ulang data pesanan dari server (re-sync)
   const refreshOrders = React.useCallback(async () => {
@@ -145,7 +168,7 @@ export function LiveOrdersBoard({ initialOrders, initialIsOpen = false }: LiveOr
           const rawOrder = payload.new as AdminOrder;
 
           // Mainkan bunyi notifikasi pesanan baru jika audio aktif
-          if (isSoundEnabled) {
+          if (soundEnabledRef.current) {
             soundNotifier.playOrderNotification();
           }
 
@@ -183,7 +206,7 @@ export function LiveOrdersBoard({ initialOrders, initialIsOpen = false }: LiveOr
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [isSoundEnabled, refreshOrders, handleOrderUpdated]);
+  }, [refreshOrders, handleOrderUpdated]);
 
   // Kelompokkan pesanan berdasarkan status kanban
   const ordersBaru = orders.filter((o) => o.status === "baru");
@@ -246,6 +269,26 @@ export function LiveOrdersBoard({ initialOrders, initialIsOpen = false }: LiveOr
           >
             <RefreshCw className={`size-4 ${isRefreshing ? "animate-spin motion-reduce:animate-none" : ""}`} aria-hidden />
             Coba Lagi
+          </Button>
+        </div>
+      )}
+
+      {!isSoundEnabled && soundMutedByChoice === false && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-warning/30 bg-warning-bg p-3.5 text-sm text-warning"
+        >
+          <div className="flex items-center gap-2.5">
+            <BellOff className="size-5 shrink-0" aria-hidden />
+            <span className="font-semibold">Suara pesanan mati. Pesanan baru tidak akan berbunyi.</span>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleToggleSound}
+            className="h-11 border-warning/40 bg-card text-sm text-warning hover:bg-warning-bg hover:text-warning"
+          >
+            Nyalakan suara
           </Button>
         </div>
       )}
