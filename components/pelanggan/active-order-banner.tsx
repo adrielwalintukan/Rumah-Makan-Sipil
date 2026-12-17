@@ -68,17 +68,17 @@ export function ActiveOrderBanner() {
     baru: {
       label: "Menunggu dimasak",
       icon: Bell,
-      badgeClass: "bg-cream-100 text-ink-600 border-line",
+      badgeClass: "bg-info-bg text-info border-info/20",
     },
     dimasak: {
       label: "Sedang dimasak",
       icon: Flame,
-      badgeClass: "bg-warning-bg text-warning border-warning/30",
+      badgeClass: "bg-warning-bg text-warning border-warning/20",
     },
     siap: {
       label: "Siap diambil!",
       icon: CheckCircle2,
-      badgeClass: "bg-success-bg text-success border-success/30 animate-pulse",
+      badgeClass: "bg-success text-white border-success",
     },
   }[activeOrder.status as "baru" | "dimasak" | "siap"] || {
     label: "Diproses",
@@ -89,29 +89,29 @@ export function ActiveOrderBanner() {
   const StatusIcon = statusConfig.icon;
 
   return (
-    <section aria-label="Pesanan aktif" className="mb-4">
+    <section aria-label="Pesanan aktif" className="mt-4">
       <Link
         href={`/pesanan/${activeOrder.public_token}`}
-        className="group flex items-center justify-between gap-3 rounded-lg border border-green-200 bg-green-50/90 p-3.5 transition-all hover:border-green-700 hover:bg-green-100/80 active:scale-[0.99]"
+        className="group flex items-center justify-between gap-3 rounded-2xl border border-green-200 bg-green-50 p-3.5 transition-[border-color,background-color,transform] hover:border-green-700 hover:bg-green-100 focus-visible:ring-2 focus-visible:ring-green-700 focus-visible:outline-none active:scale-[0.99]"
       >
         <div className="flex items-center gap-2.5 min-w-0">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-green-700 text-white shadow-xs">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-green-700 text-white">
             <StatusIcon className="size-4" aria-hidden />
           </span>
           <div className="min-w-0">
-            <p className="text-xs font-semibold text-green-900">
+            <p className="text-sm font-semibold text-green-900">
               Pesanan aktif kamu <span className="font-bold">#{dailyNum}</span>
             </p>
             <div className="mt-0.5 flex items-center gap-1.5">
               <span
-                className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium ${statusConfig.badgeClass}`}
+                className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold ${statusConfig.badgeClass}`}
               >
                 {statusConfig.label}
               </span>
             </div>
           </div>
         </div>
-        <div className="flex items-center gap-1 text-xs font-bold text-green-800 group-hover:translate-x-0.5 transition-transform shrink-0">
+        <div className="flex shrink-0 items-center gap-1 text-sm font-bold text-green-800 transition-transform group-hover:translate-x-0.5">
           <span>Lihat status</span>
           <ArrowRight className="size-4" aria-hidden />
         </div>

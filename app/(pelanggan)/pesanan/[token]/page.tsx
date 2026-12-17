@@ -12,47 +12,61 @@ export function OrderTrackSkeleton() {
     <div
       aria-busy="true"
       aria-label="Memuat status pesanan"
-      className="flex flex-col gap-5 animate-pulse"
+      className="flex animate-pulse flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6"
     >
-      {/* Tombol kembali & Judul */}
-      <div className="flex items-center gap-2">
+      {/* Tombol kembali & judul */}
+      <div className="flex items-center gap-3 lg:col-span-2">
         <div className="size-11 rounded-full bg-cream-100" />
-        <div className="h-8 w-44 rounded bg-cream-100" />
-      </div>
-
-      {/* Header Nomor Antrean Besar & Badge Status */}
-      <div className="flex flex-col items-center gap-3 glass rounded-lg p-6 text-center">
-        <div className="h-6 w-36 rounded-full bg-cream-100" />
-        <div className="h-6 w-28 rounded-full bg-cream-100" />
-        <div className="mt-1 h-3 w-24 rounded bg-cream-100" />
-        <div className="h-12 w-32 rounded bg-cream-100" />
-        <div className="h-4 w-40 rounded bg-cream-100" />
-        <div className="h-6 w-28 rounded-full bg-cream-100" />
-        <div className="h-3 w-64 rounded bg-cream-100" />
-      </div>
-
-      {/* Area Instruksi Pembayaran (PaymentCard) */}
-      <div className="flex flex-col gap-3 glass rounded-lg p-4">
-        <div className="flex items-center justify-between border-b border-line pb-2.5">
-          <div className="h-4 w-28 rounded bg-cream-100" />
-          <div className="h-6 w-24 rounded-full bg-cream-100" />
+        <div className="flex flex-col gap-1.5">
+          <div className="h-8 w-44 rounded bg-cream-100" />
+          <div className="h-3 w-36 rounded bg-cream-100" />
         </div>
-        <div className="h-24 w-full rounded-md bg-cream-100" />
       </div>
 
-      {/* Daftar Item Pesanan */}
-      <div className="flex flex-col gap-3 glass rounded-lg p-4">
-        <div className="h-4 w-32 rounded bg-cream-100 border-b border-line pb-2.5" />
-        <div className="flex flex-col gap-3 py-1">
-          {Array.from({ length: 2 }, (_, i) => (
-            <div key={i} className="flex items-center justify-between">
-              <div className="h-4 w-36 rounded bg-cream-100" />
-              <div className="h-4 w-16 rounded bg-cream-100" />
+      {/* Kartu status: nomor antrean, status, progres */}
+      <div className="surface overflow-hidden rounded-2xl lg:col-start-1 lg:row-start-2">
+        <div className="flex flex-col gap-5 p-5 sm:p-6">
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex flex-col gap-2">
+              <div className="h-4 w-24 rounded bg-cream-100" />
+              <div className="h-14 w-36 rounded bg-cream-100" />
+              <div className="h-4 w-40 rounded bg-cream-100" />
+            </div>
+            <div className="h-7 w-24 rounded-full bg-cream-100" />
+          </div>
+          <div className="h-[4.5rem] w-full rounded-xl bg-cream-100" />
+        </div>
+        <div className="grid grid-cols-4 border-t border-line px-5 py-4">
+          {Array.from({ length: 4 }, (_, i) => (
+            <div key={i} className="flex flex-col items-center gap-1.5">
+              <div className="size-7 rounded-full bg-cream-100" />
+              <div className="h-3 w-12 rounded bg-cream-100" />
             </div>
           ))}
         </div>
-        <div className="flex items-center justify-between border-t border-line pt-2">
-          <div className="h-5 w-16 rounded bg-cream-100" />
+      </div>
+
+      {/* Kartu pembayaran */}
+      <div className="surface flex flex-col gap-4 rounded-2xl p-5 lg:col-start-2 lg:row-span-2 lg:row-start-2">
+        <div className="flex items-center justify-between">
+          <div className="h-5 w-28 rounded bg-cream-100" />
+          <div className="h-6 w-24 rounded-full bg-cream-100" />
+        </div>
+        <div className="h-20 w-full rounded-xl bg-cream-100" />
+        <div className="mx-auto size-60 rounded-xl bg-cream-100" />
+      </div>
+
+      {/* Rincian pesanan */}
+      <div className="surface flex flex-col gap-3 rounded-2xl p-5 lg:col-start-1 lg:row-start-3">
+        <div className="h-5 w-32 rounded bg-cream-100" />
+        {Array.from({ length: 2 }, (_, i) => (
+          <div key={i} className="flex items-center justify-between">
+            <div className="h-4 w-36 rounded bg-cream-100" />
+            <div className="h-4 w-16 rounded bg-cream-100" />
+          </div>
+        ))}
+        <div className="flex items-center justify-between border-t border-line pt-3">
+          <div className="h-4 w-12 rounded bg-cream-100" />
           <div className="h-6 w-24 rounded bg-cream-100" />
         </div>
       </div>
@@ -66,7 +80,7 @@ export default function OrderTrackPage({
   params: Promise<{ token: string }>;
 }) {
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 pt-4 pb-16">
+    <main className="mx-auto w-full max-w-2xl px-4 pt-4 pb-16 sm:pt-6 lg:max-w-5xl">
       <Suspense fallback={<OrderTrackSkeleton />}>
         <OrderTrackContent params={params} />
       </Suspense>

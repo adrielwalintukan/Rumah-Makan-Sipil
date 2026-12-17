@@ -7,10 +7,10 @@ export function DosPhotoArt() {
   return (
     <div className="relative h-full w-full max-w-56">
       <div className="absolute top-[14%] left-0 aspect-square w-[66%] -rotate-6 overflow-hidden rounded-xl shadow-xl ring-1 ring-white/50">
-        <Image src="/promo/dos-1.jpg" alt="" fill unoptimized sizes="160px" className="object-cover" />
+        <Image src="/promo/dos-1.jpg" alt="" fill sizes="160px" className="object-cover" />
       </div>
       <div className="absolute right-0 bottom-[10%] aspect-square w-[56%] rotate-6 overflow-hidden rounded-xl bg-white shadow-xl ring-1 ring-white/50">
-        <Image src="/promo/dos-2.jpg" alt="" fill unoptimized sizes="140px" className="object-cover" />
+        <Image src="/promo/dos-2.jpg" alt="" fill sizes="140px" className="object-cover" />
       </div>
     </div>
   );

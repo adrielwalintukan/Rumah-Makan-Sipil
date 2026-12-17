@@ -20,7 +20,7 @@ export function DesktopCartPanel({
   const { lines, count, total, hasUnavailable } = resolveCart(cart, categories);
 
   return (
-    <div className="glass rounded-xl p-5">
+    <div data-cart-target className="surface rounded-2xl p-5">
       <div className="flex items-center justify-between border-b border-line pb-3.5">
         <div className="flex items-center gap-2.5">
           <ShoppingBag className="size-5 text-green-900" aria-hidden />
@@ -44,7 +44,7 @@ export function DesktopCartPanel({
           <div className="space-y-1">
             <p className="font-semibold text-green-900">Keranjang masih kosong</p>
             <p className="text-xs text-ink-600">
-              Pilih menu lezat di sebelah kiri untuk mulai memesan 🍲
+              Pilih menu di sebelah kiri untuk mulai memesan.
             </p>
           </div>
         </div>
@@ -85,9 +85,9 @@ export function DesktopCartPanel({
                     <button
                       type="button"
                       onClick={() => writeCart((l) => setQuantity(l, key, 0))}
-                      className="inline-flex h-8 items-center gap-1 rounded-md px-1.5 text-xs font-medium text-danger hover:bg-danger-bg"
+                      className="-ml-2 inline-flex h-11 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-danger hover:bg-danger-bg focus-visible:ring-2 focus-visible:ring-green-700 focus-visible:outline-none"
                     >
-                      <Trash2 className="size-3.5" aria-hidden />
+                      <Trash2 className="size-4" aria-hidden />
                       <span>Hapus</span>
                       <span className="sr-only"> {name}</span>
                     </button>

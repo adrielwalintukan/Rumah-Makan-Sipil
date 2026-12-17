@@ -15,7 +15,7 @@ export function CartSkeleton() {
       className="flex flex-col gap-4 animate-pulse"
     >
       {/* 3 baris item keranjang */}
-      <div className="divide-y divide-line glass rounded-lg">
+      <div className="divide-y divide-line surface rounded-2xl">
         {Array.from({ length: 3 }, (_, i) => (
           <div key={i} className="flex flex-col gap-3 p-4">
             <div className="flex items-start justify-between gap-3">
@@ -34,7 +34,7 @@ export function CartSkeleton() {
       </div>
 
       {/* Kartu total */}
-      <div className="flex items-center justify-between glass rounded-lg p-4">
+      <div className="flex items-center justify-between surface rounded-2xl p-4">
         <div className="h-5 w-16 rounded bg-cream-100" />
         <div className="h-6 w-24 rounded bg-cream-100" />
       </div>
@@ -50,16 +50,16 @@ export function CartSkeleton() {
 
 export default function CartPage() {
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 pt-4 pb-10">
-      <div className="mb-4 flex items-center gap-2">
+    <main className="mx-auto w-full max-w-2xl px-4 pt-4 sm:pt-6">
+      <div className="mb-4 flex items-center gap-3">
         <Link
           href="/"
           aria-label="Kembali ke menu"
-          className="inline-flex size-11 items-center justify-center rounded-full hover:bg-accent"
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-line bg-card text-ink-900 transition hover:bg-cream-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-700"
         >
-          <ArrowLeft className="size-5" />
+          <ArrowLeft className="size-5" aria-hidden />
         </Link>
-        <h1 className="font-display text-3xl font-bold text-green-900">Keranjang</h1>
+        <h1 className="font-display text-2xl font-bold text-green-900 sm:text-3xl">Keranjang</h1>
       </div>
       <Suspense fallback={<CartSkeleton />}>
         <Cart />

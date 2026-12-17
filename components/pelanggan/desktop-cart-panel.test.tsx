@@ -103,7 +103,7 @@ describe("DesktopCartPanel (components/pelanggan/desktop-cart-panel)", () => {
 
     expect(html).toContain("Pesanan Kamu");
     expect(html).toContain("Keranjang masih kosong");
-    expect(html).toContain("Pilih menu lezat di sebelah kiri untuk mulai memesan 🍲");
+    expect(html).toContain("Pilih menu di sebelah kiri untuk mulai memesan.");
     expect(html).not.toContain("desktop-cart-list");
     expect(html).not.toContain("desktop-cart-total");
     expect(html).not.toContain("Lanjut pesan");

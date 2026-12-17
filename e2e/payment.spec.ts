@@ -47,7 +47,7 @@ test("layar pembayaran QRIS: total besar, tombol 'Saya sudah bayar' mengubah sta
   await card.getByRole("button", { name: "Tambah Nasi Telur" }).click();
 
   await page.goto("/checkout");
-  await page.getByLabel(/NAMA PEMESAN/).fill("Ahmad QRIS");
+  await page.getByLabel(/Nama pemesan/i).fill("Ahmad QRIS");
   await page.getByRole("radio", { name: /QRIS/ }).click();
 
   const submitBtn = page.getByRole("button", { name: /Pesan Sekarang/ });
@@ -85,7 +85,7 @@ test("layar pembayaran Cash: menampilkan instruksi kasir dan nomor antrean", asy
   await card.getByRole("button", { name: "Tambah Nasi Telur" }).click();
 
   await page.goto("/checkout");
-  await page.getByLabel(/NAMA PEMESAN/).fill("Siti Cash");
+  await page.getByLabel(/Nama pemesan/i).fill("Siti Cash");
   await page.getByRole("radio", { name: /Cash/ }).click();
 
   const submitBtn = page.getByRole("button", { name: /Pesan Sekarang/ });
@@ -110,7 +110,7 @@ test("fallback QRIS: jika gambar QRIS belum diupload, tampil pesan alternatif", 
   await card.getByRole("button", { name: "Tambah Nasi Telur" }).click();
 
   await page.goto("/checkout");
-  await page.getByLabel(/NAMA PEMESAN/).fill("Joko Fallback");
+  await page.getByLabel(/Nama pemesan/i).fill("Joko Fallback");
   await page.getByRole("radio", { name: /QRIS/ }).click();
 
   const submitBtn = page.getByRole("button", { name: /Pesan Sekarang/ });

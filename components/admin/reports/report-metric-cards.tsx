@@ -16,7 +16,7 @@ export function ReportMetricCards({ summary }: ReportMetricCardsProps) {
       {/* Kartu 1: Total Omzet */}
       <div className="flex flex-col justify-between rounded-xl border border-line bg-card p-4 shadow-xs">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wider text-ink-600">
+          <span className="text-sm font-medium text-ink-600">
             Total Omzet
           </span>
           <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-green-100 text-green-700">
@@ -34,7 +34,7 @@ export function ReportMetricCards({ summary }: ReportMetricCardsProps) {
       {/* Kartu 2: Total Pesanan */}
       <div className="flex flex-col justify-between rounded-xl border border-line bg-card p-4 shadow-xs">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wider text-ink-600">
+          <span className="text-sm font-medium text-ink-600">
             Total Pesanan
           </span>
           <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-green-100 text-green-700">
@@ -52,7 +52,7 @@ export function ReportMetricCards({ summary }: ReportMetricCardsProps) {
       {/* Kartu 3: Rata-rata Pesanan */}
       <div className="flex flex-col justify-between rounded-xl border border-line bg-card p-4 shadow-xs">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wider text-ink-600">
+          <span className="text-sm font-medium text-ink-600">
             Rata-rata Pesanan
           </span>
           <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-green-100 text-green-700">

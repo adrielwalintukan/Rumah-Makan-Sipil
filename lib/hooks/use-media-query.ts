@@ -32,7 +32,3 @@ export function useMediaQuery(query: string, serverFallback = false): boolean {
 
   return React.useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }
-
-export function useIsDesktop(): boolean {
-  return useMediaQuery("(min-width: 640px)", false);
-}

@@ -1,29 +1,34 @@
+import { ClipboardList, ScanLine, UtensilsCrossed } from "lucide-react";
+
 /** Cara pesan: tiga langkah dari alur di PRD/user-flows (pilih menu, bayar QRIS atau tunai, pantau nomor antrean). */
 const STEPS = [
-  { n: "01", title: "Pilih menu", body: "Ketuk tambah pada menu favoritmu, atur pilihan dan catatan bila perlu." },
-  { n: "02", title: "Isi data & bayar", body: "Masukkan nama, lalu bayar lewat QRIS atau tunai di kasir." },
-  { n: "03", title: "Pantau pesanan", body: "Dapat nomor antrean dan lihat status pesananmu langsung dari HP." },
+  { icon: UtensilsCrossed, title: "Pilih menu", body: "Ketuk menu favoritmu, atur pilihan dan catatan bila perlu." },
+  { icon: ScanLine, title: "Isi nama & bayar", body: "Bayar lewat QRIS dari HP, atau tunai di kasir." },
+  { icon: ClipboardList, title: "Pantau pesanan", body: "Dapat nomor antrean dan lihat statusnya langsung dari HP." },
 ];
 
 export function HowToOrder() {
   return (
-    <section aria-labelledby="judul-cara-pesan" className="relative mt-16 overflow-hidden rounded-3xl bg-green-900 px-6 py-10 text-cream-50 lg:mt-24 lg:px-14 lg:py-16">
-      <div aria-hidden className="pointer-events-none absolute -top-24 -right-24 size-80 rounded-full bg-brown-500/30 blur-3xl" />
-      <p className="relative flex items-center gap-3 text-xs font-semibold tracking-[0.4em] text-gold-300">
-        <span aria-hidden className="h-px w-8 bg-gold-400" />
-        PANDUAN
-      </p>
-      <h2 id="judul-cara-pesan" className="reveal-mask relative mt-3 font-display text-4xl leading-tight font-bold tracking-tight lg:text-6xl">
-        <span>
-          Cara <em className="text-gold-300">pesan</em>
-        </span>
+    <section aria-labelledby="judul-cara-pesan" className="mt-12 rounded-3xl bg-cream-100 px-5 py-7 sm:px-8 lg:mt-16 lg:px-10 lg:py-9">
+      <h2 id="judul-cara-pesan" className="font-display text-2xl font-extrabold text-green-900 sm:text-3xl">
+        Cara pesan
       </h2>
-      <ol className="relative mt-10 grid gap-8 lg:grid-cols-3 lg:gap-10">
-        {STEPS.map((s) => (
-          <li key={s.n} className="reveal-fade border-t border-white/20 pt-4">
-            <span className="font-display text-6xl leading-none font-bold text-gold-400 italic lg:text-7xl">{s.n}</span>
-            <h3 className="mt-3 text-xl font-bold">{s.title}</h3>
-            <p className="mt-1 max-w-xs text-green-100">{s.body}</p>
+      <ol className="mt-5 grid gap-4 sm:grid-cols-3 sm:gap-6">
+        {STEPS.map((s, i) => (
+          <li key={s.title} className="flex gap-3.5 sm:flex-col sm:gap-3">
+            <span className="relative flex size-11 shrink-0 items-center justify-center rounded-2xl bg-card text-green-700 shadow-card">
+              <s.icon className="size-5" aria-hidden />
+              <span
+                aria-hidden
+                className="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-green-700 text-[11px] font-bold text-cream-50"
+              >
+                {i + 1}
+              </span>
+            </span>
+            <div>
+              <h3 className="font-bold text-ink-900">{s.title}</h3>
+              <p className="mt-0.5 text-sm text-ink-600">{s.body}</p>
+            </div>
           </li>
         ))}
       </ol>

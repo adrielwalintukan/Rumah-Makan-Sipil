@@ -164,7 +164,7 @@ test("alur lengkap M3: Pelanggan pesan di HP A -> Pemilik proses di HP B (Lunas,
     await menuCard.getByRole("button", { name: "Tambah Nasi Telur" }).click();
 
     await customerPage.goto("/checkout");
-    await customerPage.getByLabel(/NAMA PEMESAN/).fill("Rian Pelanggan M3");
+    await customerPage.getByLabel(/Nama pemesan/i).fill("Rian Pelanggan M3");
     await customerPage.getByRole("radio", { name: /QRIS/ }).click();
 
     const orderBtn = customerPage.getByRole("button", { name: /Pesan Sekarang/ });

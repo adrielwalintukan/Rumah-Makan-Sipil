@@ -1,6 +1,6 @@
 # Design System — Rumah Makan Sipil
 
-Arah desain: **clean, modern, hangat, mudah dipakai dengan satu tangan.** Identitas diambil dari banner menu: hijau tua, coklat, krem, judul serif tebal, dan tagline "Makan Enak, Setiap Hari".
+Arah desain: **clean, modern, hangat, mudah dipakai dengan satu tangan.** Identitas diambil dari banner menu: hijau tua, coklat, krem, judul serif tebal, dan tagline "Makan Enak, Setiap Hari". Tampilan memakai foto makanan sungguhan dan permukaan solid; **tanpa ornamen template** (kaca/blur, pita teks berjalan, panggung 3D, ilustrasi mengambang). Animasi dipakai sebagai **umpan balik** atas aksi dan perubahan status, bukan hiasan berulang.
 
 Dokumen terkait: [PRD](PRD.md) · [User Flows](user-flows.md)
 
@@ -13,6 +13,7 @@ Dokumen terkait: [PRD](PRD.md) · [User Flows](user-flows.md)
 3. **Status harus terbaca sekilas.** Warna + ikon + teks, jangan hanya warna.
 4. **Hangat, bukan ramai.** Banyak ruang kosong krem, aksen coklat secukupnya.
 5. **Foto opsional.** Semua komponen harus tetap rapi dengan atau tanpa foto.
+6. **Gerak = umpan balik.** Setiap animasi menjawab aksi pengguna atau perubahan data (item masuk keranjang, status pesanan berubah, tab aktif pindah).
 
 ## 2. Warna
 
@@ -22,7 +23,8 @@ Diambil dari banner. Tulis sebagai CSS variable / token Tailwind.
 
 | Token | Hex | Pemakaian |
 |---|---|---|
-| `green-900` | `#1F3D2B` | Teks judul, header gelap |
+| `green-900` | `#1F3D2B` | Teks judul, bar keranjang |
+| `green-800` | `#264A34` | Teks di atas latar `green-100`/`green-50` |
 | `green-700` (**primary**) | `#2E5A3F` | Tombol utama, tab aktif, link |
 | `green-600` | `#3A6E4E` | Hover/pressed primary |
 | `green-100` | `#E3EDE5` | Latar badge hijau, highlight lembut |
@@ -31,6 +33,7 @@ Diambil dari banner. Tulis sebagai CSS variable / token Tailwind.
 | `brown-700` | `#7A4E24` | Teks aksen, harga |
 | `brown-500` (**accent**) | `#A86A32` | Ikon kategori, badge aksen, garis dekoratif |
 | `brown-100` | `#F1E3D3` | Latar kartu aksen (Paket Dos) |
+| `gold-300` / `gold-400` | `#F0C987` / `#E3B25C` | Aksen emas di atas latar gelap hero: label, tagline miring, tombol "Lihat menu" |
 | `cream-50` (**background**) | `#FBF8F2` | Latar halaman |
 | `cream-100` | `#F4EEE3` | Latar section, placeholder foto |
 | `cream-200` | `#E9E0CF` | Skeleton di atas `cream-100`, hover chip krem |
@@ -41,9 +44,8 @@ Diambil dari banner. Tulis sebagai CSS variable / token Tailwind.
 | Token | Hex | Pemakaian |
 |---|---|---|
 | `ink-900` | `#1C1B18` | Teks utama |
-| `gold-300` / `gold-400` | `#F0C987` / `#E3B25C` | Aksen emas di atas latar gelap (hero, panduan): label, kata miring, tombol utama hero |
 | `ink-600` | `#5C5A54` | Teks sekunder |
-| `ink-400` | `#9A978F` | Placeholder, teks nonaktif |
+| `ink-400` | `#9A978F` | **Hanya** latar/border nonaktif (kontras ±2,8:1, tidak untuk teks). Placeholder memakai `ink-600` 70% |
 | `line` | `#E7E1D6` | Garis pemisah, border kartu |
 
 ### 2.3 Status
@@ -85,6 +87,7 @@ Format harga: **`Rp15.000`** (titik ribuan, tanpa desimal). Pada daftar menu yan
 - **Spacing** kelipatan 4 px: `4, 8, 12, 16, 20, 24, 32, 40, 48`.
 - **Gutter halaman**: 16 px (mobile), 24 px (tablet), 32 px (desktop).
 - **Radius**: `sm 8px` (badge, input), `md 12px` (tombol), `lg 16px` (kartu), `xl 24px` (bottom sheet atas), `full` (chip, avatar).
+- **Permukaan**: utilitas `surface` (latar `card`, border `line`, bayangan `card`) untuk kartu keranjang, checkout, dan lacak. Tidak ada efek kaca/blur.
 - **Bayangan**: `card: 0 1px 2px rgb(31 61 43 / 0.06), 0 2px 8px rgb(31 61 43 / 0.06)` dan `sheet: 0 -8px 24px rgb(31 61 43 / 0.12)`. Bayangan tipis saja, karena border `line` sudah cukup memisahkan.
 
 ## 5. Ikon & ilustrasi
@@ -114,31 +117,32 @@ Tinggi minimal **48 px** (mobile) dan target sentuh ≥ **44×44 px**. State: ho
 Dua tata letak dengan ukuran yang **sama**, sehingga daftar tetap rapi walau hanya sebagian menu punya foto:
 
 ```
-┌────────┬──────────────────────────────────┐
-│        │ Cotto Ayam                       │
-│  foto  │ Laksa / Mie / Nasi               │
-│ penuh  │                                  │
-│        │ Rp15.000                 [ + ]   │
-└────────┴──────────────────────────────────┘
+┌──────────────────────────────────────────┐
+│ ┌──────┐ Cotto Ayam                      │
+│ │ foto │ Laksa / Mie / Nasi              │
+│ │ 1:1  │                                 │
+│ └──────┘ Rp15.000                 [ + ]  │
+└──────────────────────────────────────────┘
 ```
 
-- Foto/placeholder **mengisi penuh sisi kiri kartu** (rata tepi atas, bawah, dan kiri; sudut ikut kartu lewat `overflow: hidden`), lebar tetap **112 px** (≥ 640 px: **128 px**), tinggi = tinggi kartu, `object-fit: cover`. Lebar dikunci agar kartu dengan & tanpa foto sama.
-- Menu **berfoto**: foto adalah tombol "Lihat foto {nama}" yang membuka dialog foto besar (`object-fit: contain` di latar `cream-100`, maks. 70% tinggi layar), nama + harga di bawah, tombol tutup bulat 44 px di pojok foto; Esc/klik luar menutup. Placeholder tidak bisa diklik.
-- Kanan: nama (`h3`, maks. 2 baris), ringkasan pilihan/deskripsi (`small`, `ink-600`, 1 baris + elipsis), dan harga (`brown-700`, 600).
-- Tombol `+` bulat 40 px `green-700` di kanan bawah. Jika item sudah di keranjang, berubah menjadi stepper `– 2 +`.
-- **Habis**: kartu opacity 50%, badge `muted` "Habis", tombol hilang.
-- Tablet/desktop: kartu menjadi grid 2 kolom dengan tata letak **tetap horizontal** (foto penuh di kiri, 128 px). Foto penuh lebar ditinggalkan karena placeholder raksasa mendominasi halaman saat sebagian besar menu belum berfoto.
+- Kartu `radius-2xl`, border `line`, padding 12 px. Foto/placeholder **persegi 96 px** (≥ 640 px: **112 px**) di kiri dengan sudut `radius-xl`, `object-fit: cover`. Ukuran dikunci agar kartu dengan & tanpa foto sama.
+- Menu **berfoto**: foto adalah tombol "Lihat foto {nama}" yang membuka dialog foto besar; Esc/klik luar menutup.
+- Nama adalah tombol yang direntangkan menutupi seluruh kartu (ketuk di mana saja = tambah/pilih). Tombol foto, `+`, dan stepper berada di atasnya.
+- Tombol `+` bulat 44 px `green-700`. Saat ditekan, titik hijau **terbang ke keranjang** (`lib/fly-to-cart.ts`, WAAPI) lalu bar/panel keranjang berdenyut. Jika item sudah di keranjang, tombol berubah menjadi stepper `– 2 +` (tombol 44 px).
+- **Habis**: foto abu-abu, badge `muted` "Habis", tombol hilang.
+- Tablet/desktop: grid 2 kolom dengan tata letak tetap horizontal.
 
 ### 6.3 Bottom sheet pilihan menu
 
-- Muncul dari bawah (radius atas `xl`), tinggi maks. 90% layar, ada *handle* di atas.
-- Isi: foto besar (jika ada), nama, harga dasar, grup pilihan (radio untuk *pilih satu*, checkbox untuk *tambahan*), label "Wajib" pada grup wajib, textarea catatan, stepper jumlah.
+- Muncul dari bawah (radius atas `xl`), tinggi maks. 90% layar. *Handle* di atas bisa **ditarik ke bawah untuk menutup** (lepas > 110 px atau sentakan cepat), selain tombol Tutup dan Esc.
+- Isi: foto 16:9 (jika ada), nama, harga dasar, grup pilihan (radio untuk *pilih satu*, checkbox untuk *tambahan*), badge **Wajib** (`warning`) yang berubah jadi centang `success` saat terpenuhi, textarea catatan.
 - Tombol sticky di bawah: **"Tambah · Rp18.000"** (harga ikut berubah).
 
 ### 6.4 Keranjang sticky
 
-- Bar mengambang di bawah layar saat keranjang tidak kosong: `green-700`, "**3 item** · Rp32.000 · Lihat keranjang →".
+- Bar mengambang di bawah layar (< 1024 px) saat keranjang tidak kosong: `green-900`, radius `2xl`, berisi ikon tas, "**3 item**" di atas total, dan "Lihat keranjang →". Muncul dengan pegas dari bawah; angka jumlah berdenyut tiap bertambah. Pembaca layar membaca "3 item · Rp32.000".
 - Memperhitungkan *safe area* iPhone (`env(safe-area-inset-bottom)`).
+- Desktop (≥ 1024 px): keranjang tampil sebagai panel kanan yang menempel.
 
 ### 6.5 Badge status
 
@@ -164,13 +168,15 @@ Bentuk *pill* (radius full), ikon kecil + teks `caption`, dengan warna sesuai §
 │ 1× Teh Manis (Dingin)                     │
 │───────────────────────────────────────────│
 │ Rp25.000   [QRIS · Menunggu verifikasi]   │
-│ [  Lunas  ]        [  Mulai masak  →  ]   │
+│ [ Tandai Lunas ]                          │
+│ [          Mulai Masak  →              ]  │
 └───────────────────────────────────────────┘
 ```
 
 - Nomor antrean memakai Fraunces 28 px. Catatan pelanggan ditulis miring dengan latar `brown-100` agar tidak terlewat.
 - Garis kiri 4 px berwarna status bayar (merah = belum bayar, kuning = menunggu verifikasi, hijau = lunas).
-- Pesanan baru: animasi *pulse* singkat + bunyi.
+- Pesanan baru: cincin `info` + label "Baru masuk" dan bunyi; kartu masuk/keluar kolom dengan animasi posisi.
+- Batal adalah tombol ikon 44 px di pojok kanan atas (dengan dialog konfirmasi).
 - Tombol aksi: aksi masak utama (Mulai masak → Siap → Selesai) **penuh lebar, tinggi 48 px** di baris paling bawah (zona jempol). Aksi bayar/batal ada di baris atasnya, tinggi 44 px. Tombol ini dipakai di dapur, jadi jangan dikecilkan.
 
 ### 6.7 Input & form
@@ -181,15 +187,17 @@ Bentuk *pill* (radius full), ikon kecil + teks `caption`, dengan warna sesuai §
 
 ### 6.8 Lain-lain
 
-- **Hero toko** (sinematik, terinspirasi hero fotografis situs gereja GMAHK Rinegetan): blok `green-900` dengan foto makanan buram + overlay gelap sebagai latar; tepi bawah bergelombang di HP (topeng SVG `.wave-bottom`) dan kartu `radius-3xl` di desktop. Kolom kiri: pill status Buka (titik berdenyut)/Tutup, label "RUMAH MAKAN" dengan garis emas (`gold-300/400`, token baru §2), **SIPIL** raksasa (Fraunces 800, tracking -0,04 em, naik dari balik topeng saat load), tagline **Fraunces miring emas**, layanan bernomor "(01) Makan di sini · (02) Bungkus · (03) Pesan dari HP", dan tombol emas "Lihat menu" ke `#menu`. Kolom kanan: **panggung foto 3D** (`FoodStage`): tiga kartu foto makanan pada kedalaman berbeda (`translateZ`, perspektif 1100 px) yang mengambang, miring mengikuti kursor (mouse saja) dengan kilap cahaya, dan bergoyang pelan di HP; mati bila `prefers-reduced-motion`. Di HP urutannya judul, tagline, foto, lalu layanan/CTA agar foto terlihat di layar pertama. Rel teks vertikal dekoratif di desktop. Foto di `public/hero/` adalah **foto stok Unsplash** (suasana, bukan masakan toko); ganti dengan foto menu asli bila ada. Tanpa rating/jam buka/lokasi karangan.
-- **Marquee tagline** (di bawah hero): pita teks outline `green-900` berjalan pelan, dekoratif (`aria-hidden`), berhenti saat hover dan saat reduced-motion.
-- **Judul bagian menu**: nomor "(01)" `brown-500`, nama kategori Fraunces 800 besar yang naik dari topeng saat tergulir masuk, jumlah menu di kanan, dan garis tipis di bawah. Kartu menu memudar masuk (opacity saja). Scroll-reveal memakai CSS `animation-timeline: view()` sebagai progressive enhancement; browser tanpa dukungan langsung menampilkan konten.
-- **Cara pesan** (di bawah menu): kartu `green-900` `radius-3xl` dengan label "PANDUAN", judul dengan kata aksen miring emas, dan tiga langkah bernomor besar miring emas (pilih menu, isi data & bayar QRIS/tunai, pantau pesanan).
-- **Kaca hangat**: permukaan fungsional (tab kategori, bar ringkas, bar keranjang, bottom sheet, kartu keranjang/checkout/pesanan) memakai utilitas `glass` di atas latar `.ambient`; kartu menu sengaja solid agar daftar tetap tenang.
+- **Hero toko** (sinematik): blok `green-900` dengan foto makanan buram + overlay gelap sebagai latar; tepi bawah bergelombang di HP (topeng SVG `.wave-bottom`) dan kartu `radius-3xl` di desktop. Kolom kiri: pill status Buka (titik berdenyut)/Tutup, label "RUMAH MAKAN" dengan garis emas (`gold-300/400`, §2), **SIPIL** raksasa (Fraunces 800, tracking -0,04 em, naik dari balik topeng saat load), tagline **Fraunces miring emas**, layanan bernomor "(01) Makan di sini · (02) Bungkus · (03) Pesan dari HP", dan tombol emas "Lihat menu" ke `#menu`. Kolom kanan: **panggung foto 3D** (`FoodStage`): tiga kartu foto makanan pada kedalaman berbeda (`translateZ`, perspektif 1100 px) yang mengambang, miring mengikuti kursor (mouse saja) dengan kilap cahaya, dan bergoyang pelan di HP; mati bila `prefers-reduced-motion`. Di HP urutannya judul, tagline, foto, lalu layanan/CTA. Rel teks vertikal dekoratif di desktop. Foto di `public/hero/` adalah **foto stok Unsplash** (suasana, bukan masakan toko); ganti dengan foto menu asli bila ada. Hero ini sengaja dipertahankan dari desain sebelumnya atas keputusan pemilik; ornamen template lain (marquee, efek kaca) tetap dibuang. Tanpa rating/jam buka/lokasi karangan.
+- **Judul bagian menu**: nama kategori Fraunces dengan jumlah menu di kanan.
+- **Cara pesan** (di bawah menu): blok `cream-100` `radius-3xl` dengan tiga langkah berikon dan nomor kecil.
 - **Bar ringkas toko**: saat hero tergulir keluar layar, bar `green-900` setinggi 56 px (sudut bawah `radius-2xl`, pola titik, bayangan) turun dari atas (geser + pudar 300 ms, tanpa animasi bila `prefers-reduced-motion`) dan tetap menempel di atas: "RUMAH MAKAN" kecil + **SIPIL** (Fraunces) di kiri, pill Buka/Tutup di kanan. Bar naik lagi saat hero terlihat kembali. Bar hanya hiasan (`aria-hidden`), judul asli tetap `h1` di hero.
-- **Banner geser** (di bawah hero): carousel *scroll-snap* tanpa library. Slide `radius-2xl`, min. 176 px, **satu banner penuh selebar konten** di semua layar, bisa digeser. Urutan: dulu **menu unggulan** pilihan pemilik (D12; `green-900`, pill ⭐ "Menu unggulan", foto/placeholder menu setinggi banner di sisi kanan (55% di HP, 40% di ≥ 640 px) dengan tepi kiri memudar (`mask-image`) agar foto apa pun menyatu dengan latar banner, nama, harga, tombol **Tambah** atau **Pilih** dengan logika yang sama seperti kartu menu; Habis disembunyikan, dan tanpa tombol saat toko tutup), lalu info yang sudah ada: **Paket Dos** (`brown-700`, tombol WhatsApp, P9), **Pesan dari HP** (`green-700`, tombol "Lihat menu"), dan **QRIS atau tunai** (`cream-100`); promo/diskon menunggu fase berikutnya. Tiap slide info punya **ilustrasi berbasis foto** di sisi kanan (±40% lebar, aset di `public/promo`): Paket Dos = dua foto kotak dos asli bertumpuk miring; Pesan dari HP = bingkai ponsel berisi screenshot halaman ini yang naik dari tepi bawah banner; QRIS atau tunai = kartu **QRIS contoh** (QR dummy dari payload non-merchant, berlabel "CONTOH", tidak membayar ke mana pun); teks dibatasi 58% lebar di kiri. Tombol WhatsApp memakai **logo WhatsApp asli** di lingkaran `#25D366`; hijau ini satu-satunya warna di luar token dan hanya untuk logo pihak ketiga. Indikator titik (target 44 px), panah di ≥ 640 px (berputar dari slide terakhir ke pertama), **Geser otomatis tiap 4,5 detik** dengan transisi *smooth scroll* cepat. Berhenti sementara saat di-hover, **berhenti permanen** begitu banner disentuh, digeser, atau difokus, dan tidak otomatis sama sekali bila `prefers-reduced-motion`. Tanpa tombol jeda atas permintaan pemilik; WCAG 2.2.2 menyarankan tombol jeda, jadi tambahkan bila ada keluhan.
-- **Tab kategori**: chip horizontal yang bisa digeser dan *sticky* tepat di bawah bar ringkas toko (`top` 56 px); lompatan ke kategori memberi ruang agar judul kategori tidak tertutup. Chip aktif `green-700`.
-- **Kartu statistik** (laporan): label `small` + angka besar `h1` tabular, dan perbandingan kecil (mis. "vs kemarin").
+- **Banner geser** (di bawah hero): carousel *scroll-snap* tanpa library. Slide `radius-2xl`, min. 160 px, satu banner selebar konten. Urutan: **menu unggulan** pilihan pemilik (D12; foto menu di sisi kanan, tombol **Tambah**/**Pilih** dengan logika kartu menu; Habis disembunyikan, tanpa tombol saat toko tutup), lalu **Paket Dos** (`brown-700`, tombol WhatsApp, P9), **Pesan dari HP** (`green-700`, mockup HP berisi screenshot halaman, tombol "Lihat menu" berikon panah), dan **QRIS atau tunai** (`cream-100`, kartu QR **contoh** berlabel "CONTOH"). Latar tiap banner diberi pola titik halus dan cahaya di pojok, dan ilustrasi berdiri di atas lingkaran sorot. Tombol WhatsApp memakai logo asli di lingkaran `#25D366` (satu-satunya warna di luar token, hanya untuk logo pihak ketiga). Indikator titik (target 44 px), panah di ≥ 640 px, geser otomatis tiap 4,5 detik; berhenti saat hover, berhenti permanen begitu disentuh/difokus, dan tidak otomatis bila `prefers-reduced-motion`.
+- **Halaman lacak**: nomor antrean besar (Fraunces), blok status, dan **progres 4 langkah** (Diterima → Dimasak → Siap → Selesai) yang garisnya terisi beranimasi; progres `aria-hidden` karena region status sudah diumumkan. Status **Siap** tampil sebagai banner `green-700` penuh dengan ikon lonceng bergoyang. Zoom QRIS memakai komponen Dialog (Esc, fokus terkunci). Desktop: dua kolom (status + rincian kiri, pembayaran kanan menempel).
+- **Checkout** desktop: dua kolom; ringkasan + total + tombol pesan di kanan dan menempel. HP: total + tombol menempel di bawah.
+- **Tab kategori**: chip horizontal yang bisa digeser dan *sticky* tepat di bawah bar ringkas toko (`top` 56 px); lompatan ke kategori memberi ruang agar judul kategori tidak tertutup. Indikator aktif `green-700` **meluncur** antar-chip (`layoutId`).
+- **Login pemilik**: desktop terbagi dua (foto menu dengan nama toko | form); HP hanya form. Tombol tampilkan/sembunyikan sandi 44 px.
+- **Kelola Menu**: ≥ 1280 px satu baris per menu (foto, nama/harga, saklar Tersedia/Habis, Banner, Ubah, Hapus, urutan); di bawahnya dua baris, dan di HP tombol Banner/Ubah/Hapus hanya ikon dengan `aria-label`.
+- **Kartu statistik** (laporan): label `small` *sentence/title case* (tanpa huruf kapital semua) + angka besar tabular.
 - **Empty state**: ilustrasi ikon sederhana + kalimat ramah ("Belum ada pesanan. Santai dulu ☕").
 - **Toast**: muncul di atas, hilang otomatis setelah 3 detik.
 - **Skeleton loading** berwarna `cream-100` (atau `cream-200` bila di atas permukaan `cream-100`) untuk daftar menu & pesanan.
@@ -199,19 +207,18 @@ Bentuk *pill* (radius full), ikon kecil + teks `caption`, dengan warna sesuai §
 | Breakpoint | Lebar | Pelanggan | Dashboard |
 |---|---|---|---|
 | Mobile | < 640 px | 1 kolom, keranjang sticky bawah | Navigasi **bottom tab** (Pesanan, Menu, Keuangan, Lainnya; **Lainnya** membuka *bottom sheet* berisi Riwayat, Laporan, Poster QR, Pengaturan), pesanan 1 kolom dengan filter status |
-| Tablet | 640–1023 px | Grid menu 2 kolom | Pesanan **kanban 2–3 kolom** (Baru / Dimasak / Siap) |
-| Desktop | ≥ 1024 px | Konten maks. 720 px di tengah, keranjang sebagai panel kanan | Sidebar kiri + kanban 3 kolom + panel detail |
+| Tablet | 640–1023 px | Grid menu 2 kolom | Navigasi tetap **bottom tab**; pesanan **kanban 3 kolom mulai 768 px** (Baru / Dimasak / Siap) |
+| Desktop | ≥ 1024 px | Menu + keranjang sebagai panel kanan; checkout & lacak dua kolom | **Sidebar kiri** + kanban 3 kolom |
 
 ## 8. Gerak (motion)
 
-- Durasi 150–250 ms, easing `ease-out`.
-- Bottom sheet slide-up 250 ms, dan item yang ditambah ke keranjang memicu *bounce* kecil pada bar keranjang.
-- Ilustrasi hero & banner memakai animasi dekoratif berulang yang lambat: `animate-float` (melayang 6 px, 4 dtk), `animate-drift` (bergoyang + rotasi kecil, 6 dtk), `animate-steam` (uap naik & memudar, 2,4 dtk). Token-nya ada di `app/globals.css`.
-- Hormati `prefers-reduced-motion`: matikan animasi non-esensial. Elemen beranimasi diberi `motion-reduce:animate-none` agar tetap tampil statis (uap tetap terlihat).
+- Library: **Motion** (`motion/react`). `MotionProvider` di root memasang `MotionConfig reducedMotion="user"`, jadi animasi transform otomatis mati bila `prefers-reduced-motion`; animasi CSS dimatikan oleh blok reduced-motion di `app/globals.css`.
+- Durasi 150–300 ms atau pegas (`stiffness` ±400, `damping` ±30); tidak ada animasi dekoratif berulang selain titik status Buka dan langkah aktif progres (keduanya `motion-reduce:animate-none`).
+- Yang dianimasikan: indikator tab/sidebar/filter yang meluncur, item terbang ke keranjang + denyut bar, bar keranjang muncul dengan pegas, baris keranjang keluar saat dihapus, bottom sheet bisa ditarik, kartu pesanan masuk/keluar kolom, perubahan status di halaman lacak.
 
 ## 9. Aksesibilitas
 
-- Kontras teks ≥ 4.5:1, target sentuh ≥ 44 px, dan fokus keyboard selalu terlihat.
+- Kontras teks ≥ 4.5:1, target sentuh ≥ 44 px (termasuk tombol tutup Dialog dan toast), dan fokus keyboard selalu terlihat.
 - Semua ikon-saja punya `aria-label`. Status tidak hanya dibedakan lewat warna.
 - Perubahan status di halaman lacak diumumkan dengan `aria-live="polite"`.
 - `lang="id"` di root dokumen.
@@ -231,4 +238,4 @@ Bentuk *pill* (radius full), ikon kecil + teks `caption`, dengan warna sesuai §
 
 ### Foto stok menu sementara
 
-Menu yang belum punya foto memakai foto stok Unsplash dari `public/menu` (dipetakan per nama lewat `lib/menu-stock.ts`, hanya di sisi pelanggan; admin tetap menampilkan placeholder). Foto stok juga bisa diketuk untuk dilihat besar (dialog yang sama dengan foto asli). Foto asli pemilik (`image_url`) selalu menang. Hapus `lib/menu-stock.ts` dan `public/menu` bila foto asli sudah lengkap.
+Menu yang belum punya foto memakai foto stok Unsplash dari `public/menu` (foto sampul hero dan panel login juga dari sini) (dipetakan per nama lewat `lib/menu-stock.ts`, hanya di sisi pelanggan; admin tetap menampilkan placeholder). Foto stok juga bisa diketuk untuk dilihat besar (dialog yang sama dengan foto asli). Foto asli pemilik (`image_url`) selalu menang. Hapus `lib/menu-stock.ts` dan `public/menu` bila foto asli sudah lengkap.

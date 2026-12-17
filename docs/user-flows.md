@@ -87,17 +87,17 @@ stateDiagram-v2
 
 | Rute | Layar | Isi utama |
 |---|---|---|
-| `/` | Menu | Header (logo, tagline, status buka/tutup), banner geser (menu unggulan, Paket Dos, cara pesan, cara bayar), tab kategori, kartu menu, bar keranjang |
-| (sheet) | Detail/pilihan menu | Opsi, catatan, jumlah, tombol Tambah |
+| `/` | Menu | Header (logo, tagline, status buka/tutup), banner geser (menu unggulan, Paket Dos, cara bayar), tab kategori, kartu menu, bar keranjang |
+| (sheet) | Detail/pilihan menu | Opsi, catatan, tombol Tambah; ditutup lewat tombol Tutup, Esc, atau tarik *handle* ke bawah |
 | `/keranjang` | Keranjang | Daftar item, ubah jumlah, total, tombol Lanjut |
-| `/checkout` | Checkout | Jenis pesanan, nama, no. HP, metode bayar, ringkasan, tombol Pesan Sekarang |
-| `/pesanan/[token]` | Lacak pesanan | Nomor antrean besar, status masak & bayar, item, total, QRIS (jika belum bayar & QRIS), tombol "Saya sudah bayar" |
+| `/checkout` | Konfirmasi Pesanan | Jenis pesanan, nama pemesan, no. HP, metode bayar, ringkasan, tombol Pesan Sekarang |
+| `/pesanan/[token]` | Lacak pesanan | Nomor antrean besar, status masak + progres 4 langkah, status bayar, item, total, QRIS (jika belum bayar & QRIS), tombol "Saya sudah bayar" |
 
 ### Pemilik (rute `/admin`, wajib login)
 
 | Rute | Layar | Isi utama |
 |---|---|---|
-| `/admin/login` | Login | Email, password |
+| `/admin/login` | Login | Email, kata sandi (bisa ditampilkan) |
 | `/admin` | Pesanan live | Toggle buka/tutup, tombol suara, filter/kanban Baru · Dimasak · Siap, kartu pesanan |
 | `/admin/menu` | Kelola menu | Daftar per kategori, toggle Habis, toggle ⭐ Banner (menu unggulan), urutkan, tambah menu |
 | `/admin/menu/[id]` | Form menu | Nama, kategori, harga, deskripsi, foto, grup pilihan & opsi |
