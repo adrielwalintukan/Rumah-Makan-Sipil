@@ -182,6 +182,18 @@ test("suara diingat setelah muat ulang", async ({ page }) => {
   await expect(page.getByRole("status").filter({ hasText: "Suara pesanan mati" })).toHaveCount(0);
 });
 
+test("setelah muat ulang, mengetuk tombol suara itu sendiri membuatnya aktif", async ({ page }) => {
+  await loginAsAdmin(page);
+  await page.getByRole("button", { name: /Aktifkan Suara/i }).click();
+  await expect(page.getByRole("button", { name: /Suara Aktif/i })).toHaveAttribute("aria-pressed", "true");
+
+  await page.reload();
+  const soundBtn = page.getByRole("button", { name: /Aktifkan Suara|Suara Aktif/i });
+  await expect(soundBtn).toBeVisible();
+  await soundBtn.click();
+  await expect(soundBtn).toHaveAttribute("aria-pressed", "true");
+});
+
 test("filter tab status di mobile menyaring kartu sesuai status pesanan", async ({ page }) => {
   await loginAsAdmin(page);
 

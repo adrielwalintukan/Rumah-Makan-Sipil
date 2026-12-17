@@ -119,7 +119,9 @@ export function LiveOrdersBoard({ initialOrders, initialIsOpen = false }: LiveOr
       setSoundMutedByChoice(false);
     }
     if (!readSoundPreference()) return;
-    const onFirstTouch = async () => {
+    const onFirstTouch = async (e: PointerEvent) => {
+      // Tombol suara punya handler klik sendiri; jika ikut menyalakan di sini, kliknya malah mematikan.
+      if ((e.target as Element | null)?.closest("[data-sound-toggle]")) return;
       if (await soundNotifier.unlock()) setSound(true);
     };
     document.addEventListener("pointerdown", onFirstTouch, { once: true });
@@ -330,6 +332,7 @@ export function LiveOrdersBoard({ initialOrders, initialIsOpen = false }: LiveOr
             variant="outline"
             onClick={handleToggleSound}
             aria-pressed={isSoundEnabled}
+            data-sound-toggle
             title={isSoundEnabled ? "Suara Aktif" : "Aktifkan Suara"}
             className={`h-11 min-w-11 shrink-0 px-3 text-sm ${
               isSoundEnabled
