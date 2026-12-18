@@ -55,3 +55,18 @@ Penjual hanya satu orang, yang memasak sekaligus jadi kasir. Ia belum pernah mem
 ## Hasil
 
 Satu PR ke `development` dengan daftar temuan berlabel (diperbaiki / sengaja dibiarkan / perlu keputusan) dan tes untuk perubahan perilaku.
+
+## Temuan audit (2026-12-18)
+
+Audit dijalankan di Supabase lokal (Podman, port terpisah) dengan data sintetis: 8 pesanan aktif ditambah pesanan baru yang masuk lewat realtime. Akunnya akun pemilik uji, dan lebarnya 360 px, 768 px, dan 1280 px.
+
+| Id | Temuan | Dampak ke penjual | Label |
+|---|---|---|---|
+| T1 | Pesanan baru lewat realtime membuat dashboard crash ("halaman sulit dihubungi"). Soket realtime join sebelum sesi terpasang, sehingga RLS mengirim payload kosong + error 401. Sebelumnya tertutupi karena channel dipasang ulang setiap tombol suara ditekan. | Dashboard mati saat pesanan masuk | Diperbaiki (`34295d9`): token sesi dipasang sebelum subscribe; payload tidak lengkap memicu muat ulang daftar |
+| T2 | Suara tidak diingat setelah muat ulang | Pesanan masuk tanpa bunyi | Diperbaiki (Task 2) |
+| T3 | Catatan `text-xs` miring; tombol tutup error 32 px | Sulit dibaca/diketuk | Diperbaiki (Task 3); catatan 100 karakter tanpa spasi terbungkus di 360 px dan kolom kanban 229 px |
+| T4 | Tampilan "Semua" di HP tidak menampilkan status masak; status hanya tersirat dari tombol aksi berikutnya ("Mulai Masak" / "Siap Diambil") | Penjual harus menebak tahap pesanan | Perlu keputusan |
+| T5 | Klaim "Saya sudah bayar" tidak berbunyi/tidak disorot, hanya pill "Perlu Verifikasi" | Klaim bayar bisa terlewat saat memasak | Perlu keputusan |
+| T6 | Status "Terputus" sesaat di muatan pertama mode dev | Tidak terjadi di build produksi (kompilasi dev) | Sengaja dibiarkan |
+
+Dicek dan berfungsi: Belum Masuk → Belum Bayar, Tandai Lunas, Mulai Masak → Siap Diambil, dialog batal dengan alasan (semua tombol 44 px, dialog tidak meluap di 360 px), banner suara dan ketukan pertama setelah muat ulang, tidak ada overflow horizontal di tiga lebar.
