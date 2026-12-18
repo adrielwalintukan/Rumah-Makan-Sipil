@@ -194,7 +194,7 @@ export function OrderCard({ order, isNew, onOrderUpdated }: OrderCardProps) {
                   </p>
                 )}
                 {item.note && (
-                  <p className="mt-1 ml-5 rounded-md bg-brown-100 px-2 py-1 text-xs text-brown-700 italic">
+                  <p className="mt-1 ml-5 break-words rounded-md bg-brown-100 px-2 py-1 text-sm text-brown-700">
                     &ldquo;{item.note}&rdquo;
                   </p>
                 )}
@@ -222,7 +222,7 @@ export function OrderCard({ order, isNew, onOrderUpdated }: OrderCardProps) {
             type="button"
             onClick={() => setActionError(null)}
             aria-label="Tutup pesan error"
-            className="-m-2 inline-flex size-8 shrink-0 items-center justify-center rounded-md hover:bg-danger/10"
+            className="-m-2 inline-flex size-11 shrink-0 items-center justify-center rounded-md hover:bg-danger/10"
           >
             <X className="size-3.5" aria-hidden />
           </button>
