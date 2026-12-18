@@ -181,7 +181,7 @@ test("suara diingat setelah muat ulang", async ({ page }) => {
   await expect(soundBtn).toHaveAttribute("aria-pressed", "false");
   await page.reload();
   await expect(page.getByRole("heading", { level: 1, name: "Pesanan Live" })).toBeVisible();
-  // Tunggu pasca-mount (toggle toko terhidrasi) agar ketiadaan banner bermakna, bukan karena efek belum jalan
+  // Beri waktu efek mount berjalan agar ketiadaan banner bermakna (tidak ada sinyal DOM untuk status "sengaja dimatikan")
   await expect(page.getByRole("button", { name: /Aktifkan Suara/i })).toHaveAttribute("aria-pressed", "false");
   await page.waitForTimeout(500);
   await expect(page.getByRole("status").filter({ hasText: "Suara pesanan mati" })).toHaveCount(0);

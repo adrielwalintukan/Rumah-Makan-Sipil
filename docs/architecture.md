@@ -298,7 +298,7 @@ Lain-lain:
 ## 7. Realtime & notifikasi
 
 - **Dashboard**: subscribe Supabase Realtime `postgres_changes` pada tabel `orders` (sesi pemilik, sehingga RLS berlaku). Saat ada `INSERT`, dashboard memutar bunyi `public/sounds/pesanan-baru.mp3`, menampilkan kartu baru, dan mengambil `order_items`-nya.
-  - Bunyi butuh satu interaksi pengguna (aturan autoplay browser), jadi ada tombol **"Aktifkan suara"**. Pilihan pemilik diingat di `localStorage` (`rms_admin_sound`); setelah muat ulang, ketukan pertama di halaman menyalakan suara kembali. Selama suara mati (dan tidak sengaja dimatikan), banner "Suara pesanan mati" tampil dengan tombol "Nyalakan suara"; banner juga kembali bila layar HP dikunci lalu dibuka dan audio ditangguhkan browser (pilihan tersimpan tidak berubah).
+  - Bunyi butuh satu interaksi pengguna (aturan autoplay browser), jadi ada tombol **"Aktifkan suara"**. Pilihan pemilik diingat di `localStorage` (`rms_admin_sound`); setelah muat ulang, ketukan pertama di halaman menyalakan suara kembali. Selama suara mati, kecuali pemilik sengaja mematikannya, banner "Suara pesanan mati" tampil dengan tombol "Nyalakan suara"; banner juga kembali bila layar HP dikunci lalu dibuka dan audio ditangguhkan browser (pilihan tersimpan tidak berubah).
   - **Screen Wake Lock API** menjaga layar HP tetap menyala selama dashboard terbuka (jika didukung).
   - Saat koneksi tersambung kembali, data dimuat ulang penuh agar tidak ada pesanan terlewat.
 - **Halaman lacak pelanggan**: **polling** `GET /api/orders/[token]` setiap 5 detik selama tab terlihat (berhenti saat status `selesai`/`batal`).
