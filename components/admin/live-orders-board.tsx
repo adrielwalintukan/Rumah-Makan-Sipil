@@ -7,7 +7,7 @@ import type { AdminOrder, OrderStatus } from "@/lib/admin-orders";
 import { getOrderItems } from "@/lib/admin-orders";
 import { useWakeLock } from "@/lib/hooks/use-wake-lock";
 import { useMediaQuery } from "@/lib/hooks/use-media-query";
-import { readSoundPreference, soundNotifier, writeSoundPreference } from "@/lib/sound";
+import { readSoundChoice, readSoundPreference, soundNotifier, writeSoundPreference } from "@/lib/sound";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { OrderCard } from "./order-card";
@@ -109,24 +109,38 @@ export function LiveOrdersBoard({ initialOrders, initialIsOpen = false }: LiveOr
     }
   };
 
-  // Setelah muat ulang, browser mewajibkan gestur untuk audio: sentuhan pertama menyalakan suara kembali.
   React.useEffect(() => {
-    try {
-      // localStorage hanya ada di klien; membacanya saat render akan membuat hidrasi tidak cocok.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setSoundMutedByChoice(localStorage.getItem("rms_admin_sound") === "false");
-    } catch {
-      setSoundMutedByChoice(false);
-    }
-    if (!readSoundPreference()) return;
-    const onFirstTouch = async (e: PointerEvent) => {
-      // Tombol suara punya handler klik sendiri; jika ikut menyalakan di sini, kliknya malah mematikan.
+    // localStorage hanya ada di klien; membacanya saat render akan membuat hidrasi tidak cocok.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSoundMutedByChoice(readSoundChoice() === false);
+  }, []);
+
+  // Setelah muat ulang (atau layar dikunci lalu dibuka), browser mewajibkan gestur untuk audio:
+  // ketukan pertama menyalakan suara kembali. Pakai "click" (bukan pointerdown) agar klik sampai ke
+  // targetnya dulu; banner yang hilang tidak menggeser kartu di bawah jari sebelum klik terkirim.
+  React.useEffect(() => {
+    if (isSoundEnabled || !readSoundPreference()) return;
+    const onFirstTap = async (e: MouseEvent) => {
+      // Tombol suara (dan tombol di banner) punya handler klik sendiri; jika ikut menyalakan di sini, kliknya malah mematikan.
       if ((e.target as Element | null)?.closest("[data-sound-toggle]")) return;
       if (await soundNotifier.unlock()) setSound(true);
     };
-    document.addEventListener("pointerdown", onFirstTouch, { once: true });
-    return () => document.removeEventListener("pointerdown", onFirstTouch);
-  }, [setSound]);
+    document.addEventListener("click", onFirstTap);
+    return () => document.removeEventListener("click", onFirstTap);
+  }, [isSoundEnabled, setSound]);
+
+  // iOS bisa menangguhkan audio saat layar dikunci. Kembali ke banner tanpa mengubah pilihan tersimpan.
+  React.useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState !== "visible") return;
+      if (!soundEnabledRef.current || soundNotifier.isUnlocked()) return;
+      soundEnabledRef.current = false;
+      setIsSoundEnabled(false);
+      setSoundMutedByChoice(false);
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, []);
 
   // Muat ulang data pesanan dari server (re-sync)
   const refreshOrders = React.useCallback(async () => {
@@ -288,6 +302,7 @@ export function LiveOrdersBoard({ initialOrders, initialIsOpen = false }: LiveOr
             type="button"
             variant="outline"
             onClick={handleToggleSound}
+            data-sound-toggle
             className="h-11 border-warning/40 bg-card text-sm text-warning hover:bg-warning-bg hover:text-warning"
           >
             Nyalakan suara

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { readSoundPreference, writeSoundPreference } from "./sound";
+import { readSoundChoice, readSoundPreference, soundNotifier, writeSoundPreference } from "./sound";
 
 const original = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
 
@@ -39,5 +39,33 @@ describe("preferensi suara pesanan", () => {
       },
     });
     expect(readSoundPreference()).toBe(false);
+  });
+});
+
+describe("readSoundChoice", () => {
+  it("null bila belum pernah memilih atau storage tidak ada", () => {
+    stubStorage({ getItem: () => null });
+    expect(readSoundChoice()).toBeNull();
+    stubStorage(undefined);
+    expect(readSoundChoice()).toBeNull();
+  });
+
+  it("true/false sesuai nilai tersimpan; null bila getItem melempar error", () => {
+    stubStorage({ getItem: () => "true" });
+    expect(readSoundChoice()).toBe(true);
+    stubStorage({ getItem: () => "false" });
+    expect(readSoundChoice()).toBe(false);
+    stubStorage({
+      getItem: () => {
+        throw new Error("diblokir");
+      },
+    });
+    expect(readSoundChoice()).toBeNull();
+  });
+});
+
+describe("soundNotifier.isUnlocked", () => {
+  it("false selama audio belum pernah dibuka (mis. di server)", () => {
+    expect(soundNotifier.isUnlocked()).toBe(false);
   });
 });
