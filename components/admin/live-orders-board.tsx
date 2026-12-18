@@ -20,6 +20,12 @@ export function isClosedOrder(order: Pick<AdminOrder, "status" | "payment_status
   return order.status === "batal" || (order.status === "selesai" && order.payment_status === "lunas");
 }
 
+/** Payload realtime bisa kosong (mis. `{}` + error 401 bila soket belum membawa sesi); jangan dirender. */
+export function isOrderPayload(value: unknown): value is AdminOrder {
+  const o = value as Partial<AdminOrder> | null;
+  return !!o && typeof o.id === "string" && Number.isInteger(o.total);
+}
+
 /**
  * Terapkan perubahan pesanan ke daftar live: keluarkan pesanan yang sudah tutup, selain itu
  * gabungkan field terbaru dengan mempertahankan order_items yang sudah dimuat. UPDATE untuk
@@ -170,57 +176,76 @@ export function LiveOrdersBoard({ initialOrders, initialIsOpen = false }: LiveOr
   // Subscribe Supabase Realtime postgres_changes
   React.useEffect(() => {
     const supabase = createBrowserSupabaseClient();
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+    let cancelled = false;
 
-    const channel = supabase
-      .channel("admin-orders-live")
-      .on(
-        "postgres_changes",
-        {
-          event: "INSERT",
-          schema: "public",
-          table: "orders",
-        },
-        async (payload) => {
-          const rawOrder = payload.new as AdminOrder;
+    const subscribe = async () => {
+      // Soket realtime wajib membawa token sesi pemilik sebelum join; tanpanya RLS mengirim payload kosong (401).
+      const { data } = await supabase.auth.getSession();
+      if (cancelled) return;
+      if (data.session) await supabase.realtime.setAuth(data.session.access_token);
+      if (cancelled) return;
 
-          // Mainkan bunyi notifikasi pesanan baru jika audio aktif
-          if (soundEnabledRef.current) {
-            soundNotifier.playOrderNotification();
+      channel = supabase
+        .channel("admin-orders-live")
+        .on(
+          "postgres_changes",
+          {
+            event: "INSERT",
+            schema: "public",
+            table: "orders",
+          },
+          async (payload) => {
+            if (!isOrderPayload(payload.new)) {
+              refreshOrders();
+              return;
+            }
+            const rawOrder = payload.new;
+
+            // Mainkan bunyi notifikasi pesanan baru jika audio aktif
+            if (soundEnabledRef.current) {
+              soundNotifier.playOrderNotification();
+            }
+
+            // Tandai kartu pesanan baru (cincin biru + label "Baru masuk") selama 5 detik
+            setNewOrderIds((prev) => new Set(prev).add(rawOrder.id));
+            setTimeout(() => {
+              setNewOrderIds((prev) => {
+                const next = new Set(prev);
+                next.delete(rawOrder.id);
+                return next;
+              });
+            }, 5000);
+
+            await insertOrderThenLoadItems(rawOrder, setOrders, (id) => getOrderItems(supabase, id), closedIds.current);
           }
-
-          // Tandai kartu pesanan baru (cincin biru + label "Baru masuk") selama 5 detik
-          setNewOrderIds((prev) => new Set(prev).add(rawOrder.id));
-          setTimeout(() => {
-            setNewOrderIds((prev) => {
-              const next = new Set(prev);
-              next.delete(rawOrder.id);
-              return next;
-            });
-          }, 5000);
-
-          await insertOrderThenLoadItems(rawOrder, setOrders, (id) => getOrderItems(supabase, id), closedIds.current);
-        }
-      )
-      .on(
-        "postgres_changes",
-        {
-          event: "UPDATE",
-          schema: "public",
-          table: "orders",
-        },
-        (payload) => handleOrderUpdated(payload.new as AdminOrder)
-      )
-      .subscribe((status) => {
-        if (status === "SUBSCRIBED") {
-          setConnectionStatus("connected");
-          refreshOrders();
-        } else if (status === "CLOSED" || status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
-          setConnectionStatus("disconnected");
-        }
-      });
+        )
+        .on(
+          "postgres_changes",
+          {
+            event: "UPDATE",
+            schema: "public",
+            table: "orders",
+          },
+          (payload) => {
+            if (isOrderPayload(payload.new)) handleOrderUpdated(payload.new);
+            else refreshOrders();
+          }
+        )
+        .subscribe((status) => {
+          if (status === "SUBSCRIBED") {
+            setConnectionStatus("connected");
+            refreshOrders();
+          } else if (status === "CLOSED" || status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+            setConnectionStatus("disconnected");
+          }
+        });
+    };
+    subscribe();
 
     return () => {
-      supabase.removeChannel(channel);
+      cancelled = true;
+      if (channel) supabase.removeChannel(channel);
     };
   }, [refreshOrders, handleOrderUpdated]);
 
