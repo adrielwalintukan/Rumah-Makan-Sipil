@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import type { AdminOrder } from "@/lib/admin-orders";
-import { applyOrderUpdate, insertOrderThenLoadItems } from "./live-orders-board";
+import { applyOrderUpdate, insertOrderThenLoadItems, isOrderPayload } from "./live-orders-board";
 
 const rawOrder: AdminOrder = {
   id: "order-1",
@@ -133,5 +133,16 @@ describe("realtime Pesanan Live", () => {
       payment_status: "lunas",
     });
     expect(next).toHaveLength(0);
+  });
+});
+
+describe("isOrderPayload", () => {
+  it("menolak payload realtime kosong (soket tanpa sesi menerima {} + error 401)", () => {
+    expect(isOrderPayload({})).toBe(false);
+    expect(isOrderPayload(null)).toBe(false);
+  });
+
+  it("menerima baris pesanan lengkap", () => {
+    expect(isOrderPayload(rawOrder)).toBe(true);
   });
 });

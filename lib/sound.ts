@@ -4,6 +4,33 @@
  * dengan fallback ke elemen HTML5 Audio (/sounds/pesanan-baru.mp3).
  */
 
+const SOUND_KEY = "rms_admin_sound";
+
+/** Preferensi suara pemilik; aman tanpa localStorage (SSR, mode privat). */
+export function readSoundPreference(): boolean {
+  try {
+    return globalThis.localStorage?.getItem(SOUND_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
+/** Pilihan tersimpan: true/false, atau null bila pemilik belum pernah memilih. */
+export function readSoundChoice(): boolean | null {
+  try {
+    const v = globalThis.localStorage?.getItem(SOUND_KEY);
+    return v === "true" ? true : v === "false" ? false : null;
+  } catch {
+    return null;
+  }
+}
+
+export function writeSoundPreference(on: boolean): void {
+  try {
+    globalThis.localStorage?.setItem(SOUND_KEY, String(on));
+  } catch {}
+}
+
 class SoundNotifier {
   private audioCtx: AudioContext | null = null;
 
@@ -18,6 +45,11 @@ class SoundNotifier {
       }
     }
     return this.audioCtx;
+  }
+
+  /** True bila audio benar-benar siap bunyi (iOS bisa menangguhkannya lagi setelah layar dikunci). */
+  isUnlocked(): boolean {
+    return this.audioCtx?.state === "running";
   }
 
   /**

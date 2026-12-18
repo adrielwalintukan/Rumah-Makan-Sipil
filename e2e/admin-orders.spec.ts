@@ -158,6 +158,48 @@ test("kontrol suara notifikasi dapat diaktifkan oleh pemilik", async ({ page }) 
   await expect(page.getByRole("button", { name: /Suara Aktif/i })).toBeVisible();
 });
 
+test("suara diingat setelah muat ulang", async ({ page }) => {
+  await loginAsAdmin(page);
+
+  const banner = page.getByRole("status").filter({ hasText: "Suara pesanan mati" });
+  const soundBtn = page.getByRole("button", { name: /Suara Aktif|Aktifkan Suara/i });
+  await expect(banner).toBeVisible();
+
+  await banner.getByRole("button", { name: "Nyalakan suara" }).click();
+  await expect(banner).toBeHidden();
+  await expect(soundBtn).toHaveAttribute("aria-pressed", "true");
+
+  // Setelah muat ulang, sentuhan pertama menyalakan suara kembali
+  await page.reload();
+  // Banner muncul hanya setelah efek mount berjalan, jadi ketukan tidak mendahului pemasangan listener
+  await expect(banner).toBeVisible();
+  await page.getByRole("heading", { level: 1, name: "Pesanan Live" }).click();
+  await expect(soundBtn).toHaveAttribute("aria-pressed", "true");
+
+  // Dimatikan dengan sengaja: banner tidak muncul lagi setelah muat ulang
+  await soundBtn.click();
+  await expect(soundBtn).toHaveAttribute("aria-pressed", "false");
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1, name: "Pesanan Live" })).toBeVisible();
+  // Beri waktu efek mount berjalan agar ketiadaan banner bermakna (tidak ada sinyal DOM untuk status "sengaja dimatikan")
+  await expect(page.getByRole("button", { name: /Aktifkan Suara/i })).toHaveAttribute("aria-pressed", "false");
+  await page.waitForTimeout(500);
+  await expect(page.getByRole("status").filter({ hasText: "Suara pesanan mati" })).toHaveCount(0);
+});
+
+test("setelah muat ulang, mengetuk tombol suara itu sendiri membuatnya aktif", async ({ page }) => {
+  await loginAsAdmin(page);
+  await page.getByRole("button", { name: /Aktifkan Suara/i }).click();
+  await expect(page.getByRole("button", { name: /Suara Aktif/i })).toHaveAttribute("aria-pressed", "true");
+
+  await page.reload();
+  const soundBtn = page.getByRole("button", { name: /Aktifkan Suara|Suara Aktif/i });
+  // Tunggu banner: muncul hanya setelah efek mount (listener ketukan pertama) terpasang
+  await expect(page.getByRole("status").filter({ hasText: "Suara pesanan mati" })).toBeVisible();
+  await soundBtn.click();
+  await expect(soundBtn).toHaveAttribute("aria-pressed", "true");
+});
+
 test("filter tab status di mobile menyaring kartu sesuai status pesanan", async ({ page }) => {
   await loginAsAdmin(page);
 

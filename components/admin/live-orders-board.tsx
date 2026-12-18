@@ -7,7 +7,7 @@ import type { AdminOrder, OrderStatus } from "@/lib/admin-orders";
 import { getOrderItems } from "@/lib/admin-orders";
 import { useWakeLock } from "@/lib/hooks/use-wake-lock";
 import { useMediaQuery } from "@/lib/hooks/use-media-query";
-import { soundNotifier } from "@/lib/sound";
+import { readSoundChoice, readSoundPreference, soundNotifier, writeSoundPreference } from "@/lib/sound";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { OrderCard } from "./order-card";
@@ -18,6 +18,12 @@ type OrdersSetter = React.Dispatch<React.SetStateAction<AdminOrder[]>>;
 /** Pesanan batal atau selesai+lunas tidak lagi tampil di board (sama dengan filter getLiveOrders). */
 export function isClosedOrder(order: Pick<AdminOrder, "status" | "payment_status">): boolean {
   return order.status === "batal" || (order.status === "selesai" && order.payment_status === "lunas");
+}
+
+/** Payload realtime bisa kosong (mis. `{}` + error 401 bila soket belum membawa sesi); jangan dirender. */
+export function isOrderPayload(value: unknown): value is AdminOrder {
+  const o = value as Partial<AdminOrder> | null;
+  return !!o && typeof o.id === "string" && Number.isInteger(o.total);
 }
 
 /**
@@ -84,24 +90,63 @@ export function LiveOrdersBoard({ initialOrders, initialIsOpen = false }: LiveOr
     }
   }, [isWakeLockSupported, requestWakeLock]);
 
+  // Status suara juga di ref agar handler realtime tidak perlu dipasang ulang saat suara diubah.
+  const soundEnabledRef = React.useRef(false);
+  // null = belum dibaca (hindari banner berkedip sebelum mount); true = pemilik sengaja mematikan.
+  const [soundMutedByChoice, setSoundMutedByChoice] = React.useState<boolean | null>(null);
+
+  const setSound = React.useCallback((on: boolean) => {
+    soundEnabledRef.current = on;
+    setIsSoundEnabled(on);
+    setSoundMutedByChoice(!on);
+    writeSoundPreference(on);
+  }, []);
+
   // Fungsi toggle audio dengan penanganan browser autoplay
   const handleToggleSound = async () => {
     if (!isSoundEnabled) {
       const ok = await soundNotifier.unlock();
       if (ok) {
         soundNotifier.playOrderNotification();
-        setIsSoundEnabled(true);
-        try {
-          localStorage.setItem("rms_admin_sound", "true");
-        } catch {}
+        setSound(true);
       }
     } else {
-      setIsSoundEnabled(false);
-      try {
-        localStorage.setItem("rms_admin_sound", "false");
-      } catch {}
+      setSound(false);
     }
   };
+
+  React.useEffect(() => {
+    // localStorage hanya ada di klien; membacanya saat render akan membuat hidrasi tidak cocok.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSoundMutedByChoice(readSoundChoice() === false);
+  }, []);
+
+  // Setelah muat ulang (atau layar dikunci lalu dibuka), browser mewajibkan gestur untuk audio:
+  // ketukan pertama menyalakan suara kembali. Pakai "click" (bukan pointerdown) agar klik sampai ke
+  // targetnya dulu; banner yang hilang tidak menggeser kartu di bawah jari sebelum klik terkirim.
+  React.useEffect(() => {
+    if (isSoundEnabled || !readSoundPreference()) return;
+    const onFirstTap = async (e: MouseEvent) => {
+      // Tombol suara (dan tombol di banner) punya handler klik sendiri; jika ikut menyalakan di sini, kliknya malah mematikan.
+      if ((e.target as Element | null)?.closest("[data-sound-toggle]")) return;
+      if (await soundNotifier.unlock()) setSound(true);
+    };
+    document.addEventListener("click", onFirstTap);
+    return () => document.removeEventListener("click", onFirstTap);
+  }, [isSoundEnabled, setSound]);
+
+  // iOS bisa menangguhkan audio saat layar dikunci. Kembali ke banner tanpa mengubah pilihan tersimpan.
+  React.useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState !== "visible") return;
+      if (!soundEnabledRef.current || soundNotifier.isUnlocked()) return;
+      soundEnabledRef.current = false;
+      setIsSoundEnabled(false);
+      setSoundMutedByChoice(false);
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, []);
 
   // Muat ulang data pesanan dari server (re-sync)
   const refreshOrders = React.useCallback(async () => {
@@ -131,59 +176,78 @@ export function LiveOrdersBoard({ initialOrders, initialIsOpen = false }: LiveOr
   // Subscribe Supabase Realtime postgres_changes
   React.useEffect(() => {
     const supabase = createBrowserSupabaseClient();
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+    let cancelled = false;
 
-    const channel = supabase
-      .channel("admin-orders-live")
-      .on(
-        "postgres_changes",
-        {
-          event: "INSERT",
-          schema: "public",
-          table: "orders",
-        },
-        async (payload) => {
-          const rawOrder = payload.new as AdminOrder;
+    const subscribe = async () => {
+      // Soket realtime wajib membawa token sesi pemilik sebelum join; tanpanya RLS mengirim payload kosong (401).
+      const { data } = await supabase.auth.getSession();
+      if (cancelled) return;
+      if (data.session) await supabase.realtime.setAuth(data.session.access_token);
+      if (cancelled) return;
 
-          // Mainkan bunyi notifikasi pesanan baru jika audio aktif
-          if (isSoundEnabled) {
-            soundNotifier.playOrderNotification();
+      channel = supabase
+        .channel("admin-orders-live")
+        .on(
+          "postgres_changes",
+          {
+            event: "INSERT",
+            schema: "public",
+            table: "orders",
+          },
+          async (payload) => {
+            if (!isOrderPayload(payload.new)) {
+              refreshOrders();
+              return;
+            }
+            const rawOrder = payload.new;
+
+            // Mainkan bunyi notifikasi pesanan baru jika audio aktif
+            if (soundEnabledRef.current) {
+              soundNotifier.playOrderNotification();
+            }
+
+            // Tandai kartu pesanan baru (cincin biru + label "Baru masuk") selama 5 detik
+            setNewOrderIds((prev) => new Set(prev).add(rawOrder.id));
+            setTimeout(() => {
+              setNewOrderIds((prev) => {
+                const next = new Set(prev);
+                next.delete(rawOrder.id);
+                return next;
+              });
+            }, 5000);
+
+            await insertOrderThenLoadItems(rawOrder, setOrders, (id) => getOrderItems(supabase, id), closedIds.current);
           }
-
-          // Tandai kartu pesanan baru (cincin biru + label "Baru masuk") selama 5 detik
-          setNewOrderIds((prev) => new Set(prev).add(rawOrder.id));
-          setTimeout(() => {
-            setNewOrderIds((prev) => {
-              const next = new Set(prev);
-              next.delete(rawOrder.id);
-              return next;
-            });
-          }, 5000);
-
-          await insertOrderThenLoadItems(rawOrder, setOrders, (id) => getOrderItems(supabase, id), closedIds.current);
-        }
-      )
-      .on(
-        "postgres_changes",
-        {
-          event: "UPDATE",
-          schema: "public",
-          table: "orders",
-        },
-        (payload) => handleOrderUpdated(payload.new as AdminOrder)
-      )
-      .subscribe((status) => {
-        if (status === "SUBSCRIBED") {
-          setConnectionStatus("connected");
-          refreshOrders();
-        } else if (status === "CLOSED" || status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
-          setConnectionStatus("disconnected");
-        }
-      });
+        )
+        .on(
+          "postgres_changes",
+          {
+            event: "UPDATE",
+            schema: "public",
+            table: "orders",
+          },
+          (payload) => {
+            if (isOrderPayload(payload.new)) handleOrderUpdated(payload.new);
+            else refreshOrders();
+          }
+        )
+        .subscribe((status) => {
+          if (status === "SUBSCRIBED") {
+            setConnectionStatus("connected");
+            refreshOrders();
+          } else if (status === "CLOSED" || status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+            setConnectionStatus("disconnected");
+          }
+        });
+    };
+    subscribe();
 
     return () => {
-      supabase.removeChannel(channel);
+      cancelled = true;
+      if (channel) supabase.removeChannel(channel);
     };
-  }, [isSoundEnabled, refreshOrders, handleOrderUpdated]);
+  }, [refreshOrders, handleOrderUpdated]);
 
   // Kelompokkan pesanan berdasarkan status kanban
   const ordersBaru = orders.filter((o) => o.status === "baru");
@@ -250,6 +314,27 @@ export function LiveOrdersBoard({ initialOrders, initialIsOpen = false }: LiveOr
         </div>
       )}
 
+      {!isSoundEnabled && soundMutedByChoice === false && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-warning/30 bg-warning-bg p-3.5 text-sm text-warning"
+        >
+          <div className="flex items-center gap-2.5">
+            <BellOff className="size-5 shrink-0" aria-hidden />
+            <span className="font-semibold">Suara pesanan mati. Pesanan baru tidak akan berbunyi.</span>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleToggleSound}
+            data-sound-toggle
+            className="h-11 border-warning/40 bg-card text-sm text-warning hover:bg-warning-bg hover:text-warning"
+          >
+            Nyalakan suara
+          </Button>
+        </div>
+      )}
+
       {/* Kepala halaman: judul + status, lalu kontrol toko (toggle melebar di HP, ikon 44 px) */}
       <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div className="min-w-0">
@@ -287,6 +372,7 @@ export function LiveOrdersBoard({ initialOrders, initialIsOpen = false }: LiveOr
             variant="outline"
             onClick={handleToggleSound}
             aria-pressed={isSoundEnabled}
+            data-sound-toggle
             title={isSoundEnabled ? "Suara Aktif" : "Aktifkan Suara"}
             className={`h-11 min-w-11 shrink-0 px-3 text-sm ${
               isSoundEnabled
