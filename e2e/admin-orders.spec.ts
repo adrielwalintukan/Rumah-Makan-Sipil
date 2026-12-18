@@ -171,7 +171,9 @@ test("suara diingat setelah muat ulang", async ({ page }) => {
 
   // Setelah muat ulang, sentuhan pertama menyalakan suara kembali
   await page.reload();
-  await page.locator("body").click();
+  // Banner muncul hanya setelah efek mount berjalan, jadi ketukan tidak mendahului pemasangan listener
+  await expect(banner).toBeVisible();
+  await page.getByRole("heading", { level: 1, name: "Pesanan Live" }).click();
   await expect(soundBtn).toHaveAttribute("aria-pressed", "true");
 
   // Dimatikan dengan sengaja: banner tidak muncul lagi setelah muat ulang
@@ -179,6 +181,9 @@ test("suara diingat setelah muat ulang", async ({ page }) => {
   await expect(soundBtn).toHaveAttribute("aria-pressed", "false");
   await page.reload();
   await expect(page.getByRole("heading", { level: 1, name: "Pesanan Live" })).toBeVisible();
+  // Tunggu pasca-mount (toggle toko terhidrasi) agar ketiadaan banner bermakna, bukan karena efek belum jalan
+  await expect(page.getByRole("button", { name: /Aktifkan Suara/i })).toHaveAttribute("aria-pressed", "false");
+  await page.waitForTimeout(500);
   await expect(page.getByRole("status").filter({ hasText: "Suara pesanan mati" })).toHaveCount(0);
 });
 
@@ -189,7 +194,8 @@ test("setelah muat ulang, mengetuk tombol suara itu sendiri membuatnya aktif", a
 
   await page.reload();
   const soundBtn = page.getByRole("button", { name: /Aktifkan Suara|Suara Aktif/i });
-  await expect(soundBtn).toBeVisible();
+  // Tunggu banner: muncul hanya setelah efek mount (listener ketukan pertama) terpasang
+  await expect(page.getByRole("status").filter({ hasText: "Suara pesanan mati" })).toBeVisible();
   await soundBtn.click();
   await expect(soundBtn).toHaveAttribute("aria-pressed", "true");
 });
