@@ -173,7 +173,7 @@ Bentuk *pill* (radius full), ikon kecil + teks `caption`, dengan warna sesuai §
 └───────────────────────────────────────────┘
 ```
 
-- Nomor antrean memakai Fraunces 28 px. Catatan pelanggan ditulis miring dengan latar `brown-100` agar tidak terlewat.
+- Nomor antrean memakai Fraunces 28 px. Catatan pelanggan ditulis tegak (bukan miring), ukuran `small`, dengan latar `brown-100` agar tidak terlewat; kata panjang dipatahkan agar tidak keluar dari kartu.
 - Garis kiri 4 px berwarna status bayar (merah = belum bayar, kuning = menunggu verifikasi, hijau = lunas).
 - Pesanan baru: cincin `info` + label "Baru masuk" dan bunyi; kartu masuk/keluar kolom dengan animasi posisi.
 - Batal adalah tombol ikon 44 px di pojok kanan atas (dengan dialog konfirmasi).
@@ -195,6 +195,7 @@ Bentuk *pill* (radius full), ikon kecil + teks `caption`, dengan warna sesuai §
 - **Halaman lacak**: nomor antrean besar (Fraunces), blok status, dan **progres 4 langkah** (Diterima → Dimasak → Siap → Selesai) yang garisnya terisi beranimasi; progres `aria-hidden` karena region status sudah diumumkan. Status **Siap** tampil sebagai banner `green-700` penuh dengan ikon lonceng bergoyang. Zoom QRIS memakai komponen Dialog (Esc, fokus terkunci). Desktop: dua kolom (status + rincian kiri, pembayaran kanan menempel).
 - **Checkout** desktop: dua kolom; ringkasan + total + tombol pesan di kanan dan menempel. HP: total + tombol menempel di bawah.
 - **Tab kategori**: chip horizontal yang bisa digeser dan *sticky* tepat di bawah bar ringkas toko (`top` 56 px); lompatan ke kategori memberi ruang agar judul kategori tidak tertutup. Indikator aktif `green-700` **meluncur** antar-chip (`layoutId`).
+- **Banner suara mati** (Pesanan Live): muncul di atas daftar selama suara mati, kecuali pemilik mematikannya sendiri. Warna status `warning` (§2.3) dengan `role="status"`, teks "Suara pesanan mati. Pesanan baru tidak akan berbunyi.", dan tombol "Nyalakan suara" 44 px di kanan (wrap ke bawah di HP).
 - **Login pemilik**: desktop terbagi dua (foto menu dengan nama toko | form); HP hanya form. Tombol tampilkan/sembunyikan sandi 44 px.
 - **Kelola Menu**: ≥ 1280 px satu baris per menu (foto, nama/harga, saklar Tersedia/Habis, Banner, Ubah, Hapus, urutan); di bawahnya dua baris, dan di HP tombol Banner/Ubah/Hapus hanya ikon dengan `aria-label`.
 - **Kartu statistik** (laporan): label `small` *sentence/title case* (tanpa huruf kapital semua) + angka besar tabular.

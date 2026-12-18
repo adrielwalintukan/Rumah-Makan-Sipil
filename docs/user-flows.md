@@ -36,7 +36,7 @@ flowchart TD
 ```mermaid
 flowchart TD
     A[Login] --> B[Dashboard Pesanan]
-    B --> B0[Ketuk 'Aktifkan suara' sekali]
+    B --> B0[Aktifkan suara sekali - pilihan diingat]
     B --> T[Toggle Buka / Tutup toko]
     B0 --> C((Pesanan baru masuk<br/>bunyi + kartu baru))
     C --> D[Baca item & catatan]
@@ -53,6 +53,8 @@ flowchart TD
 ```
 
 Catatan: tombol **Lunas** bisa ditekan kapan saja (sebelum, saat, atau sesudah memasak). Urutan di diagram hanya urutan yang paling umum.
+
+Catatan suara: pilihan suara disimpan di browser (`localStorage`, kunci `rms_admin_sound`). Setelah muat ulang, jika suara sebelumnya aktif, satu ketukan di mana saja di layar menyalakannya lagi, karena browser mewajibkan gestur pengguna untuk audio. Selama suara mati, banner "Suara pesanan mati" dengan tombol "Nyalakan suara" tampil di atas daftar, kecuali pemilik mematikan suara sendiri.
 
 ## 3. Status pesanan (masak)
 
@@ -98,7 +100,7 @@ stateDiagram-v2
 | Rute | Layar | Isi utama |
 |---|---|---|
 | `/admin/login` | Login | Email, kata sandi (bisa ditampilkan) |
-| `/admin` | Pesanan live | Toggle buka/tutup, tombol suara, filter/kanban Baru · Dimasak · Siap, kartu pesanan |
+| `/admin` | Pesanan live | Toggle buka/tutup, tombol suara (+ banner saat suara mati), filter/kanban Baru · Dimasak · Siap, kartu pesanan |
 | `/admin/menu` | Kelola menu | Daftar per kategori, toggle Habis, toggle ⭐ Banner (menu unggulan), urutkan, tambah menu |
 | `/admin/menu/[id]` | Form menu | Nama, kategori, harga, deskripsi, foto, grup pilihan & opsi |
 | `/admin/riwayat` | Riwayat | Filter tanggal, daftar pesanan, detail |
